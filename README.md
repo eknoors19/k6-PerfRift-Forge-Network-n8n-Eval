@@ -1,4 +1,4 @@
-# K6 Script Workbench
+# PerfRift Forge | k6 Script Workbench
 
 **Powered by PerfRift Forge** — the independent script-authoring agent for Codex and Claude.
 
@@ -17,8 +17,8 @@
 2. Clone the private repository with your authorized GitHub account; open the root in VS Code.
 
 ```bash
-git clone https://github.com/eknoors19/k6-browser-BlazeDemo.git
-cd k6-browser-BlazeDemo
+git clone https://github.com/eknoors19/k6-PerfRiftForge.git
+cd k6-PerfRiftForge
 code .
 ```
 
@@ -109,7 +109,7 @@ Open the repository in a supported, signed-in Codex or Claude Code session. Ask 
 ## Folder structure
 
 ```text
-k6-script-workbench/
+k6-PerfRiftForge/
 ├── .codex/
 │   ├── agents/
 │   └── skills/
