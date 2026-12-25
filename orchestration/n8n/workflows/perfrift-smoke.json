@@ -1,0 +1,194 @@
+{
+  "name": "PerfRift Forge - Manual Smoke Orchestrator",
+  "nodes": [
+    {
+      "name": "Choose smoke test",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "34f84a1e-22a1-49bd-86f7-e21a4ce2f801",
+      "webhookId": "6e483fdc-6510-4066-babc-17b0ca9fd8e2",
+      "parameters": {
+        "formTitle": "PerfRift Forge — Run a Smoke Test",
+        "formDescription": "Choose an approved application and test type. One VU, one iteration. Run one test at a time.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Application",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "BlazeDemo"
+                  },
+                  {
+                    "option": "Restful Booker"
+                  },
+                  {
+                    "option": "Sauce Demo"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Test Type",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Browser"
+                  },
+                  {
+                    "option": "API"
+                  },
+                  {
+                    "option": "Network"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Profile",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Smoke"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "buttonLabel": "Run smoke test"
+        }
+      }
+    },
+    {
+      "name": "Validate approved profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "id": "34f84a1e-22a1-49bd-86f7-e21a4ce2f802",
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst application = input.Application;\nconst testType = input['Test Type'];\nconst profile = input.Profile;\nconst allowed = [\"BlazeDemo|Browser|Smoke\",\"BlazeDemo|Network|Smoke\",\"Restful Booker|API|Smoke\",\"Sauce Demo|Browser|Smoke\",\"Sauce Demo|Network|Smoke\"];\nif (!allowed.includes([application,testType,profile].join('|'))) {\n  throw new Error('Unsupported combination. Select BlazeDemo Browser/Network, Restful Booker API, or Sauce Demo Browser/Network; Smoke only.');\n}\nreturn [{json:{application,testType,profile}}];"
+      }
+    },
+    {
+      "name": "Run existing k6 script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "id": "34f84a1e-22a1-49bd-86f7-e21a4ce2f803",
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8667/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 240000
+        }
+      }
+    },
+    {
+      "name": "Read test result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ],
+      "id": "34f84a1e-22a1-49bd-86f7-e21a4ce2f804",
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\nconst checks = result.checks || {};\nconst network = result.network;\nconst lines = [\n  'Application: ' + result.application,\n  'Test: ' + result.testType,\n  'Run ID: ' + result.runId,\n  'k6 exit code: ' + (result.exitCode ?? 'not available'),\n  'Checks: ' + (checks.passed ?? '?') + '/' + (checks.total ?? '?'),\n  'Completed journeys: ' + (checks.journeys ?? '?'),\n  network ? 'Observed network requests: ' + network.count + ' (pass ' + network.pass + ', fail ' + network.fail + ')' : 'Network discovery not enabled.',\n  'Summary: ' + (result.summaryReport || 'not generated'),\n  'CSV: ' + (result.csvReport || 'not applicable'),\n  'Raw metrics: ' + (result.rawReport || 'not generated')\n];\nreturn [{json:{...result,message:lines.join('\\n')}}];"
+      }
+    },
+    {
+      "name": "Show result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "34f84a1e-22a1-49bd-86f7-e21a4ce2f805",
+      "webhookId": "6e483fdc-6510-4066-babc-17b0ca9fd8e3",
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "={{ 'PerfRift: ' + $json.status }}",
+        "completionMessage": "={{ $json.message }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Choose smoke test": {
+      "main": [
+        [
+          {
+            "node": "Validate approved profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate approved profile": {
+      "main": [
+        [
+          {
+            "node": "Run existing k6 script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run existing k6 script": {
+      "main": [
+        [
+          {
+            "node": "Read test result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read test result": {
+      "main": [
+        [
+          {
+            "node": "Show result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
