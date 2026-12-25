@@ -1,7 +1,7 @@
-# BlazeDemo — k6 Browser Network Intelligence POC
+# PerfRift Forge — independent k6 authoring and demo guidance
 
 ## Scope
-This project proves the BlazeDemo UI-to-network mapping for eventual BlazeDemo integration. Do not claim it is the production BlazeDemo repository. Do not copy confidential client code, credentials, or real payment data. Keep both Codex and Claude compatible; do not add GitHub Copilot configuration.
+This repository is an independent k6 authoring and network intelligence proof of concept. BlazeDemo is a separate example, not the product name. Do not copy confidential client code, credentials, or real payment data. Keep both Codex and Claude compatible; do not add GitHub Copilot configuration.
 
 ## Scripts and rules
 - `scripts/blazedemo-browser.js`: baseline/performance script without custom network listeners.
@@ -19,3 +19,6 @@ Use the README and .vscode tasks. Start the fixture separately. Run one smoke it
 
 ## Modular AI skills
 Codex skills are authored under .codex/skills/. The .agents/skills/ entries are compatibility symlinks for native Codex discovery, not separate implementations. If a platform checks out symlinks as text, read the corresponding .codex/skills/<skill>/SKILL.md directly. Claude uses .claude/skills/. Select only the skill relevant to the task; keep matching workflows aligned. The CI runner and LoadRunner conversion skills are guidance, not claims that those integrations exist.
+
+## New authoring tasks
+Use perfrift-forge for new scripts and migrations; use blazedemo-network for the current browser-network specialist. Accept only authorized sanitized materials; no external issue tracker access without a configured and approved connection. Store newly authored workflows under test/testcases/<suite>/<workflow>/; retain current demo paths. Apply named, stable transactions, configurable approved targets, validation and documented limitations. Use input-specific skills when appropriate. Never assume a generated script is runnable until validated.

@@ -1,6 +1,5 @@
 ---
 name: k6-loadrunner-conversion
-description: Guide future conversion of supplied LoadRunner scripts into k6 equivalents.
+description: Migrate authorized LoadRunner/VuGen HTTP or API scripts to k6 while preserving semantics.
 ---
-
-Only convert material the user provides and is allowed to share. Inventory transactions, URLs, methods, correlation and parameterization; distinguish TruClient browser actions from protocol calls. Use k6/browser for UI journeys and k6/http for protocol calls as appropriate. Preserve checks and test-data intent. This demo does not implement a LoadRunner importer; verify any future conversion manually against an authorized fixture.
+Inventory supplied project script, runtime settings, parameter files and supporting source. For web HTTP, map page requests, forms, cookie behavior and parallel resources (only when justified) to k6 HTTP; for API, use parameterized requests, authentication, token and ID correlation, checks and transaction thresholds. Preserve transaction names and pacing; identify unsupported functions and browser-dependent flows. Never replay recorded secrets. Provide a mapping, assumptions, and a fixture smoke result when available. This is AI-assisted migration, not a deterministic importer.

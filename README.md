@@ -1,43 +1,160 @@
-# BlazeDemo network intelligence: BlazeDemo POC
-A portable standalone demo scaffold for eventual integration with k6-browser-BlazeDemo. This is not a modification of the company repo. The original 3-iteration local smoke passed; the cloud workspace reset during longer runs, so old logs are unavailable. Re-run to produce final metrics. The public BlazeDemo website was accessible through ordinary HTTP, but Chromium network requests returned ERR_EMPTY_RESPONSE. No public load or real purchase was performed.
-- Normal: scripts/blazedemo-browser.js
-- Network: scripts/blazedemo-network.js
-- Shared flow: scripts/flow.js
-- Local simulated website: fixtures/fixture-e2e.py
-- Agent instructions: AGENTS.md, CLAUDE.md; assistant-specific agents and skills live in .codex/ and .claude/.
-- Start fixture with python fixtures/fixture-e2e.py; use k6 2.4 and Chromium with K6_BROWSER_EXECUTABLE_PATH where needed.
-- Once k6 is available, use VS Code tasks or set BASE_URL=http://127.0.0.1:8766 RUN_MODE=duration VUS=1 then run k6 run --out json=reports/baseline-1vu.json scripts/blazedemo-browser.js. Repeat with VUS=2 for comparison; network script runs separately (RUN_MODE=duration VUS=2 or one discovery iteration). These commands run ONLY the fixture. Dummy card number is not a real payment instrument. IDs generated in local fixture are synthetic and cannot prove public site uniqueness.
+# PerfRift Forge
 
-## AI coding assistants
+**AI-assisted performance script authoring and migration for k6.** A personal, independent proof of concept with a runnable local demonstration. PerfRift Forge is a working brand name, not a registered trademark.
 
-| Assistant | Repository instructions | Custom agent | Reusable skill |
-|---|---|---|---|
-| Codex | `AGENTS.md` | `.codex/agents/blazedemo-network.toml` | `.codex/skills/` |
-| Claude Code | `CLAUDE.md` | `.claude/agents/blazedemo-network.md` | `.claude/skills/` |
+## What you get
 
-Open the cloned repository in VS Code with the Codex extension installed and signed in. In a Codex session, ask: "Use the blazedemo-network custom agent to review the browser network capture." The agent configuration is project-scoped; it inherits the parent session's model and permissions. The repository does not install the Codex or Claude extensions or authenticate your accounts.
+- **perfrift-forge**: generates or migrates k6 JavaScript using authorized source material.
+- **blazedemo-network**: analyzes transaction-associated browser requests, endpoint drift and regression evidence.
+- Browser performance and separate network-capture demo entry points, shared workflow, a synthetic local fixture, VS Code tasks and modular skills for Codex and Claude Code.
+- No company systems, code, credentials or proprietary documentation. This project is not a hosted service or a deterministic converter.
 
-See [OpenAI's custom-agent documentation](https://developers.openai.com/codex/multi-agent).
+## Quick start: your first local test
 
-### Skills in each assistant folder
-- `k6-browser-authoring`: Create or modify k6 browser journeys and named transactions.
-- `k6-browser-locators`: Select and troubleshoot stable browser locators and navigation waits.
-- `k6-ci-runner`: Plan repeatable local or CI k6 execution and artifact collection.
-- `k6-linting`: Review JavaScript and k6 compatibility before execution.
-- `k6-loadrunner-conversion`: Guide future conversion of supplied LoadRunner scripts into k6 equivalents.
-- `k6-reporting-observability`: Analyze verified performance metrics, reports and telemetry correlation.
-- `k6-security-hardening`: Review test data, test targets, metrics and logs for security and privacy.
-- `k6-network-intelligence`: Instrument browser transactions to discover underlying requests, endpoint drift, and performance evidence.
+1. Install Git, Python 3, a current supported k6 release and compatible Chromium/Chrome. See [k6 installation](https://grafana.com/docs/k6/latest/set-up/install-k6/) and [browser setup](https://grafana.com/docs/k6/latest/using-k6-browser/). For this demo, k6 2.4 was used previously. On macOS, `brew install k6`; on Windows, use Chocolatey (`choco install k6`) or the official installation instructions. Verify with `k6 version` and `python --version`. Node.js is not required to execute k6 scripts.
+2. Clone the private repository with your authorized GitHub account; open the root in VS Code.
 
-The .agents/skills/ directory contains only symlinks into .codex/skills/ for [native Codex skill discovery](https://developers.openai.com/codex/skills). No standalone skill implementation lives there. On Windows configurations that do not materialize symlinks, the Codex custom agent explicitly reads the canonical .codex/skills files. Restart Codex after updating the checkout if necessary. The CI runner and LoadRunner conversion skills provide guidance; no CI pipeline or importer is yet implemented. No tests were run as part of this documentation/configuration change.
+```bash
+git clone https://github.com/eknoors19/k6-browser-BlazeDemo.git
+cd k6-browser-BlazeDemo
+code .
+```
 
-### Independent authoring agent: K6 ScriptCraft
+3. If you want AI assistance, install and sign into either the Codex extension or Claude Code using your own approved account. Open the root so the agent instructions are loaded. k6 itself does not require an AI subscription.
+4. In a separate terminal start the local demo fixture:
 
-Both assistants provide a second custom agent, `k6-scriptcraft`:
+```bash
+python fixtures/fixture-e2e.py
+```
 
-- Codex: `.codex/agents/k6-scriptcraft.toml`
-- Claude: `.claude/agents/k6-scriptcraft.md`
+5. In the second terminal, run a single iteration before anything timed:
 
-ScriptCraft authors k6 browser and HTTP/API scripts from a described workflow or supplied HAR, Playwright, JMeter, LoadRunner, or API request examples. It helps with transaction design, dynamic correlation, parameterization, checks and safe workload profiles. Source-specific conversion is AI-assisted and must be validated; there is no standalone automatic importer. No company system or agent is required.
+```bash
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 scripts/blazedemo-browser.js
+```
 
-Example: “Use the k6-scriptcraft custom agent to create a k6 browser script for a Paris-to-London BlazeDemo journey. Preserve ordered transaction names and validate on the local fixture.” For request-to-transaction capture and drift diagnostics, ask for the separate `blazedemo-network` specialist.
+If k6 cannot find Chromium, set the environment variable `K6_BROWSER_EXECUTABLE_PATH` to the actual executable path (not a missing wrapper). If necessary set `K6_NO_USAGE_REPORT=true` in your shell. Inspect checks and the console's synthetic confirmation ID. Fix failure before load.
+
+6. Run a one-user baseline and then a two-user comparison, sequentially. These exact commands work in PowerShell and Unix terminals:
+
+```bash
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=1 --out json=reports/baseline-1-vu.json scripts/blazedemo-browser.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=2 --out json=reports/comparison-2-vus.json scripts/blazedemo-browser.js
+```
+
+Each run uses a five-minute constant-VU profile. For lightweight network discovery, run separately:
+
+```bash
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 --out json=reports/network-discovery.json scripts/blazedemo-network.js
+```
+
+You can also use VS Code's **Tasks: Run Task** and the matching fixture, baseline, comparison and network tasks. The fixture is not a real booking site; confirmation IDs are synthetic. Timed runs are restricted by the script to the localhost fixture. Do not load test a public site.
+
+7. Read the k6 console checks, threshold status, iteration count and timing summary. JSON exports are raw time-series observations; aggregate by named transaction and include counts, pass/fail, average, p50, p90 and p95 in seconds. Label incomplete iterations and fixture results. HTML reports, dashboards and cloud execution are optional future integrations, not included here.
+
+## Performance basics
+
+| Concept | Practical meaning |
+|---|---|
+| VUs and iterations | Each virtual user repeats a scenario; concurrency is not the same as request arrival rate. |
+| Script lifecycle | Initialize imports and reusable data, use setup/teardown where appropriate, and run the VU function per iteration. |
+| Checks vs thresholds | A check observes success/failure; a threshold defines a pass/fail criterion for the run. |
+| Transactions | Named business actions, not individual HTTP requests. Use Trends for async browser timing and groups for synchronous protocol steps. |
+| Latency percentiles | p50 is the median; p90/p95 represent slower portions of requests, and average alone can hide tail latency. |
+| Throughput and errors | Review request rate, failed checks, error rate and generator utilization alongside latency. |
+| Workload design | Smoke, baseline, load, stress, spike and soak testing serve different objectives. Size the workload from authorized evidence, not arbitrary guesses. |
+| Comparability | Match target version, data, resources, scenario and workload; change one factor at a time and label limitations. |
+
+## Three script types
+
+| Type | When to use it | Approach |
+|---|---|---|
+| API/protocol | Backend throughput, load and capacity | HTTP directly; gRPC or WebSockets when supported. No browser overhead. |
+| Browser | Real UI journeys, navigation and Web Vitals | Async `k6/browser` Chromium actions and meaningful transaction timing. |
+| Mixed/network | UI-to-request diagnostics or carefully designed hybrid workloads | Separate UI performance from request capture; map underlying requests to transaction start, status and timing. Do not infer causation from proximity. |
+
+## Eight input modes
+
+| Mode | What to provide | Agent output |
+|---|---|---|
+| 1. Workflow description | Name, authorized target, steps, expected outcomes, test data, VUs/duration | Fresh browser or API script and run instructions. |
+| 2. Story/test case | Sanitized story or test case and acceptance criteria; ID only if approved connector is available | Requirements-to-transaction mapping and script; excluded steps respected. |
+| 3. Playwright | Authorized spec, page objects, configuration with secrets removed | Async k6 browser conversion, locator and validation mapping. |
+| 4. LoadRunner web/HTTP | Sanitized VuGen project, runtime parameters and transaction definitions | Protocol script with page requests, cookies, forms and correlation. Browser-only actions flagged. |
+| 5. LoadRunner API | Sanitized request code, token workflow and data definitions | k6 API script with dynamic correlation, configurable environments and checks. |
+| 6. HAR | Sanitized network recording, expected flow and in-scope hosts | HTTP sequence, dependencies, request filters, checks and dynamic parameters; no credential replay. HAR cannot establish UI selectors. |
+| 7. JMeter | Sanitized JMX, CSV schema, workload and plugin details | Mapped k6 scenarios, samplers, assertions, extractors and pacing; unsupported elements reported. |
+| 8. API spec/request examples | OpenAPI, authorized cURL or request/response examples | Protocol script with expected outcomes and approved synthetic test data. |
+
+These are instructions for an AI-assisted authoring workflow. Only the included local browser demo has undergone prior smoke validation; each new input must be verified. No issue-tracker integration, importer, CI pipeline or paid execution service is preconfigured.
+
+## Use the authoring agent
+
+Open the repository in a supported, signed-in Codex or Claude Code session. Ask to use **perfrift-forge**, select an input mode, and give authorized material. It identifies requirements, picks the appropriate script type and skills, produces a JavaScript file and mapping, reviews safety, and provides commands. Review the generated script, then validate it on an approved local/test environment before enabling a larger workload.
+
+### Example prompts
+
+- Workflow: “Use perfrift-forge to author a browser script for a local catalog-search journey. Capture T00 end-to-end and T01 launch, T02 search, T03 result details; one VU smoke. Use only the fixture.”
+- Story: “Use perfrift-forge to convert the attached sanitized test case into a browser journey. Respect excluded steps and identify any missing selectors.”
+- Playwright: “Convert my authorized sample.spec.js and page objects into k6 browser. Map waits, tabs, checks and transactions; flag unsupported APIs.”
+- LoadRunner web: “Convert the supplied sanitized web/HTTP script to k6 HTTP. Preserve transaction names, pacing, dynamic form values and cookie behavior.”
+- LoadRunner API: “Convert the supplied API script. Extract auth via an approved runtime mechanism, parameterize environments and document correlation.”
+- HAR: “Convert my sanitized HAR into k6 HTTP. Include only allowlisted hosts, correlate dynamic identifiers and omit unrelated resource traffic.”
+- JMeter: “Migrate my sample JMX; preserve arrival/concurrency intent, assertions, extractors and pacing; list unsupported plugins.”
+- API: “Author k6 HTTP checks from this supplied OpenAPI operation and test-data schema. Never store secrets; smoke on my approved fixture.”
+- Network: “Use blazedemo-network to review the current local browser flow and identify transaction-associated network requests. Distinguish measured timings from approximations.”
+
+## Folder structure
+
+```text
+k6-browser-BlazeDemo/
+├── .codex/agents/       perfrift-forge.toml, blazedemo-network.toml
+├── .codex/skills/       13 modular SKILL.md files
+├── .claude/agents/      perfrift-forge.md, blazedemo-network.md
+├── .claude/skills/      matching 13 modular skills
+├── .agents/skills/      native Codex discovery symlinks only
+├── .vscode/tasks.json
+├── config/run-profiles.json
+├── fixtures/fixture-e2e.py
+├── scripts/blazedemo-browser.js
+├── scripts/blazedemo-network.js
+├── scripts/flow.js
+├── test/testcases/README.md
+├── reports/            generated local outputs (ignored)
+├── AGENTS.md
+├── CLAUDE.md
+└── README.md
+```
+
+Skills in both assistant folders:
+- `k6-api-protocol-authoring`
+- `k6-browser-authoring`
+- `k6-browser-locators`
+- `k6-ci-runner`
+- `k6-har-conversion`
+- `k6-jmeter-conversion`
+- `k6-linting`
+- `k6-loadrunner-conversion`
+- `k6-network-intelligence`
+- `k6-playwright-conversion`
+- `k6-reporting-observability`
+- `k6-security-hardening`
+- `k6-story-to-script`
+
+The .agents/skills compatibility symlinks point to the canonical Codex skills; they are not a third implementation. Windows clones that cannot materialize symlinks can use the canonical .codex/skills paths through explicit agent guidance. See [Codex skills](https://developers.openai.com/codex/skills) and [custom agents](https://developers.openai.com/codex/multi-agent).
+
+## Naming and output conventions
+
+For new workflows use `test/testcases/<suite>/<workflow>/` and descriptive JavaScript filenames such as `catalogBrowser.test.js` or `catalogApi.test.js`. Keep synthetic data and safe run profiles separate. Use upper snake case for environment variables. Use ordered `<App>_T00_Launch_to_Close`, `<App>_T01_...` labels; keep unique IDs out of metric tags. For the existing demonstration, T00 measures actual wall-clock elapsed including browser lifecycle, and the sum of T01–T07 is a separate measure. The existing demo uses Launch URL, Select Cities, Find Flights, Choose Flight, Enter Passenger Details, Enter Card Details and Purchase Flight.
+
+## Validation and security
+
+Use authorized sanitized inputs; never commit real credentials, tokens, HAR secrets, private test data, real payment details or private endpoints. Store secrets in an approved runtime store. Enforce the target allowlist and avoid public load. Verify source-to-target mappings, smoke checks, thresholds, conditional paths and cleanup. Keep browser baseline free of custom capture; measure capture overhead on identical approved workloads before using it routinely.
+
+## Effort saved and ROI
+
+Measure manual and assisted authoring independently on an equivalent sanitized workflow. Record time for source review, scripting, locator work, correlation, debugging, validation, reporting, and subsequent maintenance. Calculate **time saved = manual time − assisted time**; percentage saved = time saved ÷ manual time. Include model/runner cost and rework. No measured commercial ROI is claimed for this project.
+
+## Current validation and limitations
+
+Earlier three-iteration local smoke validation passed with unique synthetic confirmation IDs; subsequent cloud runtime reset lost the full timed logs. Do not treat this as a verified five-minute baseline or a live-site performance result. k6 and Chromium must be available to rerun. Browser network access to the public demo was not verified. The private GitHub repository contains source and configuration; it does not run paid CI automatically. Future work includes repeatable migration fixtures, verified baseline/comparison results, API drift comparison, reporting and optional approved CI/observability integration.
