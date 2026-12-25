@@ -30,3 +30,14 @@ See [OpenAI's custom-agent documentation](https://developers.openai.com/codex/mu
 - `k6-network-intelligence`: Instrument browser transactions to discover underlying requests, endpoint drift, and performance evidence.
 
 The .agents/skills/ directory contains only symlinks into .codex/skills/ for [native Codex skill discovery](https://developers.openai.com/codex/skills). No standalone skill implementation lives there. On Windows configurations that do not materialize symlinks, the Codex custom agent explicitly reads the canonical .codex/skills files. Restart Codex after updating the checkout if necessary. The CI runner and LoadRunner conversion skills provide guidance; no CI pipeline or importer is yet implemented. No tests were run as part of this documentation/configuration change.
+
+### Independent authoring agent: K6 ScriptCraft
+
+Both assistants provide a second custom agent, `k6-scriptcraft`:
+
+- Codex: `.codex/agents/k6-scriptcraft.toml`
+- Claude: `.claude/agents/k6-scriptcraft.md`
+
+ScriptCraft authors k6 browser and HTTP/API scripts from a described workflow or supplied HAR, Playwright, JMeter, LoadRunner, or API request examples. It helps with transaction design, dynamic correlation, parameterization, checks and safe workload profiles. Source-specific conversion is AI-assisted and must be validated; there is no standalone automatic importer. No company system or agent is required.
+
+Example: “Use the k6-scriptcraft custom agent to create a k6 browser script for a Paris-to-London BlazeDemo journey. Preserve ordered transaction names and validate on the local fixture.” For request-to-transaction capture and drift diagnostics, ask for the separate `blazedemo-network` specialist.
