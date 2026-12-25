@@ -376,13 +376,13 @@ export function handleSummary(data) {
 
     const header = [
         'Transaction'.padEnd(44),
-        'Count'.padStart(7),
-        'Pass'.padStart(7),
-        'Fail'.padStart(7),
         'Avg (s)'.padStart(10),
         'p50 (s)'.padStart(10),
         'p90 (s)'.padStart(10),
-        'p95 (s)'.padStart(10)
+        'p95 (s)'.padStart(10),
+        'Count'.padStart(7),
+        'Pass'.padStart(7),
+        'Fail'.padStart(7)
     ].join(' | ');
 
     const divider = '-'.repeat(header.length);
@@ -392,13 +392,13 @@ export function handleSummary(data) {
         const count = duration.count ?? outcome.count;
         return [
             name.padEnd(44),
-            String(count).padStart(7),
-            String(outcome.pass).padStart(7),
-            String(outcome.fail).padStart(7),
             (count ? seconds(duration.avg) : '-').padStart(10),
             (count ? seconds(duration['p(50)'] ?? duration.med) : '-').padStart(10),
             (count ? seconds(duration['p(90)']) : '-').padStart(10),
-            (count ? seconds(duration['p(95)']) : '-').padStart(10)
+            (count ? seconds(duration['p(95)']) : '-').padStart(10),
+            String(count).padStart(7),
+            String(outcome.pass).padStart(7),
+            String(outcome.fail).padStart(7)
         ].join(' | ');
     });
 
