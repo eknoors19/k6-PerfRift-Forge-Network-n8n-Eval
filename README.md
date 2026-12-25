@@ -137,6 +137,7 @@ k6-PerfRiftForge/
 │       ├── README.md
 │       ├── browser/saucedemo-browser.js
 │       └── network/ (saucedemo-network.js and network-report.mjs)
+├── orchestration/n8n/      Local smoke workflow and runner
 ├── reports/
 ├── .gitignore
 ├── AGENTS.md
@@ -198,3 +199,7 @@ k6 run -e RUN_MODE=duration -e VUS=1 --out json=reports/live-baseline-1-vu.json 
 - [Sauce Demo browser and network](test/testcases/sauce-demo/README.md): login-to-checkout UI smoke test and a separate network capture entry point, consolidated endpoint table and CSV export.
 
 Both public sample sites are smoke-only (one VU, one iteration); follow the application READMEs for exact commands and use a dedicated authorized environment for sustained load testing. The newly added scripts use the same transaction table columns as BlazeDemo and preserve the existing BlazeDemo implementation.
+
+## Optional n8n orchestration (learning starter)
+
+The two agents remain independent. Use the [local n8n Community Edition setup guide](orchestration/n8n/README.md) to import an application-selection form, validate an allowlisted smoke profile, trigger the existing k6 runner and inspect its checks, exit code, network counts and artifact paths. No paid n8n subscription, scheduled public load, external database or automatic agent invocation is required. Local workflow and runner validation on an installed n8n instance is the next step; no live n8n execution is claimed.
