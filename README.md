@@ -120,15 +120,23 @@ k6-PerfRiftForge/
 ├── .vscode/tasks.json
 ├── test/testcases/
 │   ├── README.md
-│   └── blazedemo/
+│   ├── shared/transaction-summary.js
+│   ├── blazedemo/
+│   │   ├── README.md
+│   │   ├── browser/blazedemo-browser.js
+│   │   ├── network/ (entry point and network-report.mjs)
+│   │   ├── shared/flow.js
+│   │   ├── api/README.md
+│   │   ├── http/README.md
+│   │   ├── fixtures/
+│   │   └── config/run-profiles.json
+│   ├── restful-booker/
+│   │   ├── README.md
+│   │   └── api/restful-booker-api.js
+│   └── sauce-demo/
 │       ├── README.md
-│       ├── browser/blazedemo-browser.js
-│       ├── network/blazedemo-network.js
-│       ├── shared/flow.js
-│       ├── api/README.md
-│       ├── http/README.md
-│       ├── fixtures/fixture-e2e.py
-│       └── config/run-profiles.json
+│       ├── browser/saucedemo-browser.js
+│       └── network/ (saucedemo-network.js and network-report.mjs)
 ├── reports/
 ├── .gitignore
 ├── AGENTS.md
@@ -183,3 +191,10 @@ For local timed validation, use the explicitly separate fixture-only scripts in 
 ```bash
 k6 run -e RUN_MODE=duration -e VUS=1 --out json=reports/live-baseline-1-vu.json test/testcases/blazedemo/browser/blazedemo-browser.js
 ```
+
+### Additional sample applications
+
+- [Restful Booker API](test/testcases/restful-booker/README.md): four HTTP requests (authenticate, create, retrieve, update), correlated token and booking ID, individual response timings and transaction outcome summary.
+- [Sauce Demo browser and network](test/testcases/sauce-demo/README.md): login-to-checkout UI smoke test and a separate network capture entry point, consolidated endpoint table and CSV export.
+
+Both public sample sites are smoke-only (one VU, one iteration); follow the application READMEs for exact commands and use a dedicated authorized environment for sustained load testing. The newly added scripts use the same transaction table columns as BlazeDemo and preserve the existing BlazeDemo implementation.
