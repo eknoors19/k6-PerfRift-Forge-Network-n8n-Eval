@@ -7,7 +7,7 @@
 ## What you get
 
 - **perfrift-forge**: generates or migrates k6 JavaScript using authorized source material.
-- **blazedemo-network**: analyzes transaction-associated browser requests, endpoint drift and regression evidence.
+- **perfrift-network**: application-independent browser network specialist; analyzes transaction-associated requests, endpoint drift and regression evidence. Works with BlazeDemo, Sauce Demo and other authorized browser workflows.
 - Browser performance and separate network-capture demo entry points, shared workflow, a synthetic local fixture, VS Code tasks and modular skills for Codex and Claude Code.
 - No company systems, code, credentials or proprietary documentation. This project is not a hosted service or a deterministic converter.
 
@@ -104,7 +104,7 @@ Open the repository in a supported, signed-in Codex or Claude Code session. Ask 
 - HAR: “Convert my sanitized HAR into k6 HTTP. Include only allowlisted hosts, correlate dynamic identifiers and omit unrelated resource traffic.”
 - JMeter: “Migrate my sample JMX; preserve arrival/concurrency intent, assertions, extractors and pacing; list unsupported plugins.”
 - API: “Author k6 HTTP checks from this supplied OpenAPI operation and test-data schema. Never store secrets; smoke on my approved fixture.”
-- Network: “Use blazedemo-network to review the current local browser flow and identify transaction-associated network requests. Distinguish measured timings from approximations.”
+- Network: “Use perfrift-network to review the current local browser flow and identify transaction-associated network requests. Distinguish measured timings from approximations.”
 
 ## Folder structure
 
