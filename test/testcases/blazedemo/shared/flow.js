@@ -4,16 +4,16 @@ import exec from 'k6/execution';
 import { Counter, Trend, Rate } from 'k6/metrics';
 
 // Configuration and approved targets
-const base = (__ENV.BASE_URL || 'https://blazedemo.com').replace(/\/$/, '');
+const base = 'https://blazedemo.com';
 const durationMode = __ENV.RUN_MODE === 'duration',
     vus = Number(__ENV.VUS || 1),
     iterations = Number(__ENV.ITERATIONS || 1);
 
-if (!['https://blazedemo.com', 'http://127.0.0.1:8766'].includes(base))
-    throw new Error('Use only demo or local fixture.');
+if (__ENV.BASE_URL && __ENV.BASE_URL.replace(/\/$/, '') !== base)
+    throw new Error('This script targets https://blazedemo.com only.');
 
-if (durationMode && base !== 'http://127.0.0.1:8766')
-    throw new Error('Timed load tests restricted to fixture.');
+if (durationMode)
+    throw new Error('Public BlazeDemo is smoke-test only; use a separately authorized environment for timed load.');
 
 if (![1, 2, 3].includes(vus) || !Number.isInteger(iterations) || iterations < 1 || iterations > 3)
     throw new Error('Demo limits: 1–3 VUs or iterations.');
