@@ -2,41 +2,317 @@ import { browser } from 'k6/browser';
 import { check, sleep } from 'k6';
 import exec from 'k6/execution';
 import { Counter, Trend, Rate } from 'k6/metrics';
-const base=(__ENV.BASE_URL||'https://blazedemo.com').replace(/\/$/,'');
-const durationMode=__ENV.RUN_MODE==='duration',vus=Number(__ENV.VUS||1), iterations=Number(__ENV.ITERATIONS||1);
-if(!['https://blazedemo.com','http://127.0.0.1:8766'].includes(base))throw new Error('Use only demo or local fixture.');
-if(durationMode&&base!=='http://127.0.0.1:8766')throw new Error('Timed load tests restricted to fixture.');
-if(![1,2,3].includes(vus)||!Number.isInteger(iterations)||iterations<1||iterations>3)throw new Error('Demo limits: 1–3 VUs or iterations.');
-const tx=new Trend('blazedemo_ui_transaction_duration',true), passes=new Rate('blazedemo_transaction_passed'), childSum=new Trend('blazedemo_child_transaction_sum',true), journeys=new Counter('blazedemo_journeys_completed'), journeyPass=new Rate('blazedemo_journey_passed');
-const reqTime=new Trend('blazedemo_network_duration',true), reqCount=new Counter('blazedemo_network_count'), reqError=new Rate('blazedemo_network_error_rate');
-export const options={scenarios:{browser_demo:durationMode?{executor:'constant-vus',vus,duration:'5m',gracefulStop:'15s',options:{browser:{type:'chromium'}}}:{executor:'shared-iterations',vus:1,iterations,maxDuration:'3m',options:{browser:{type:'chromium'}}}},thresholds:{checks:['rate==1'],blazedemo_journey_passed:['rate==1'],blazedemo_journeys_completed:[durationMode?'count>0':`count==${iterations}`]}};
-export async function runJourney(captureNetwork=false){
- journeys.add(0); const iteration=exec.scenario.iterationInTest;
- let active='BlazeDemo_T01_Launch_URL',selectedFlight='',confirmationId='',journeyOK=false,childTotal=0,page;
- const started=Date.now(),records=[],pending=new Map(),callbacks=[];
- const key=req=>req.method()+' '+req.url();
- const normalize=u=>String(u).split(/[?#]/)[0].replace(/\/[0-9]+(?=\/|$)/g,'/{id}');
- function take(req){const k=key(req),q=pending.get(k)||[];const r=q.shift();if(!q.length)pending.delete(k);return r}
- async function transaction(name,action){active=name;const start=Date.now();let ok=false;try{const result=await action();ok=true;return result}finally{const elapsed=Date.now()-start;childTotal+=elapsed;tx.add(elapsed,{transaction:name});passes.add(ok,{transaction:name})}}
- function assert(value,label){if(!check(value,{[label]:v=>Boolean(v)}))throw Error(label)}
- async function go(next,locator){await Promise.all([page.waitForURL(base+'/'+next,{timeout:30000}),locator.click()])}
- try{
-  page=await browser.newPage();
-  if(captureNetwork){
-   page.on('request',req=>{const k=key(req),q=pending.get(k)||[];q.push({transaction:active,method:req.method(),endpoint:normalize(req.url()),resource_type:req.resourceType(),started:Date.now()});pending.set(k,q)});
-   page.on('requestfinished',req=>{const r=take(req);if(!r)return;const work=(async()=>{try{const t=await req.timing(),response=await req.response(),status=response?response.status():null,native=Number.isFinite(t.responseEnd)&&t.responseEnd>0,duration_ms=native?t.responseEnd:Math.max(0,Date.now()-r.started),tags={transaction:r.transaction,method:r.method,endpoint:r.endpoint,resource_type:r.resource_type};reqCount.add(1,tags);reqError.add(status===null||status>=400,tags);reqTime.add(duration_ms,tags);records.push({...tags,status,duration_ms,duration_source:native?'resource_timing':'event_elapsed_approximation'})}catch(e){console.warn('NETWORK_CAPTURE_ERROR '+String(e))}})();callbacks.push(work);return work});
-   page.on('requestfailed',req=>{const r=take(req);if(!r)return;const tags={transaction:r.transaction,method:r.method,endpoint:r.endpoint,resource_type:r.resource_type};reqCount.add(1,tags);reqError.add(true,tags);records.push({...tags,status:null,duration_ms:null,network_failed:true})});
-  }
-  await transaction('BlazeDemo_T01_Launch_URL',async()=>{const r=await page.goto(base+'/',{waitUntil:'load',timeout:30000});assert(r&&r.status()===200,'Homepage HTTP 200');await page.locator('select[name="fromPort"]').waitFor({state:'visible'})});
-  await transaction('BlazeDemo_T02_Select_Cities',async()=>{await page.locator('select[name="fromPort"]').selectOption('Paris');await page.locator('select[name="toPort"]').selectOption('London');assert((await page.locator('select[name="fromPort"]').inputValue())==='Paris','Departure Paris');assert((await page.locator('select[name="toPort"]').inputValue())==='London','Destination London')});
-  await transaction('BlazeDemo_T03_Find_Flights',async()=>{await go('reserve.php',page.locator('input[value="Find Flights"]'));const h=await page.locator('h3').textContent();assert(h.includes('Paris')&&h.includes('London'),'Paris to London results');await page.locator('input[value="Choose This Flight"]').first().waitFor({state:'visible'})});
-  await transaction('BlazeDemo_T04_Choose_Flight',async()=>{const buttons=page.locator('input[value="Choose This Flight"]'),count=await buttons.count();assert(count>0,'Flights available');const i=Math.floor(Math.random()*count);selectedFlight=await page.locator('input[name="flight"]').nth(i).getAttribute('value');assert(Boolean(selectedFlight),'Selected flight number captured');await go('purchase.php',buttons.nth(i));await page.locator('#inputName').waitFor({state:'visible'})});
-  await transaction('BlazeDemo_T05_Enter_Passenger_Details',async()=>{const values={inputName:'Demo Passenger',address:'123 Main Street',city:'New York',state:'New York',zipCode:'10001'};for(const [k,v] of Object.entries(values))await page.locator('#'+k).fill(v)});
-  await transaction('BlazeDemo_T06_Enter_Card_Details',async()=>{await page.locator('#cardType').selectOption('visa');const values={creditCardNumber:'4111111111111111',creditCardMonth:'12',creditCardYear:'2030',nameOnCard:'Demo Passenger'};for(const [k,v] of Object.entries(values))await page.locator('#'+k).fill(v)});
-  await transaction('BlazeDemo_T07_Purchase_Flight',async()=>{await go('confirmation.php',page.locator('input[value="Purchase Flight"]'));const h=await page.locator('h1').textContent();assert(/Thank you for your purchase today/i.test(h),'Demo confirmation displayed');confirmationId=await page.evaluate(()=>{const row=[...document.querySelectorAll('table tr')].find(r=>r.cells.length>=2&&r.cells[0].textContent.trim().toLowerCase()==='id');return row?row.cells[1].textContent.trim():''});assert(Boolean(confirmationId),'Confirmation ID captured')});
-  if(captureNetwork)await Promise.all(callbacks);
-  journeys.add(1);journeyOK=true;
-  console.log('BLAZEDEMO_RESULT '+JSON.stringify({iteration,selected_flight_number:selectedFlight,confirmation_id:confirmationId}));
-  if(captureNetwork)console.log('BLAZEDEMO_NETWORK '+JSON.stringify({iteration,requests:records}));
- }finally{try{if(page)await page.close()}finally{const name='BlazeDemo_T00_Launch_to_Close',e2e=Date.now()-started;tx.add(e2e,{transaction:name});passes.add(journeyOK,{transaction:name});childSum.add(childTotal,{transaction:name});journeyPass.add(journeyOK);console.log('BLAZEDEMO_E2E '+JSON.stringify({iteration,launch_to_close_ms:e2e,child_transaction_sum_ms:childTotal,success:journeyOK}))}if(durationMode)sleep(3)}
+
+// Configuration and approved targets
+const base = (__ENV.BASE_URL || 'https://blazedemo.com').replace(/\/$/, '');
+const durationMode = __ENV.RUN_MODE === 'duration',
+    vus = Number(__ENV.VUS || 1),
+    iterations = Number(__ENV.ITERATIONS || 1);
+
+if (!['https://blazedemo.com', 'http://127.0.0.1:8766'].includes(base))
+    throw new Error('Use only demo or local fixture.');
+
+if (durationMode && base !== 'http://127.0.0.1:8766')
+    throw new Error('Timed load tests restricted to fixture.');
+
+if (![1, 2, 3].includes(vus) || !Number.isInteger(iterations) || iterations < 1 || iterations > 3)
+    throw new Error('Demo limits: 1–3 VUs or iterations.');
+
+// Transaction and network metrics
+const tx = new Trend('blazedemo_ui_transaction_duration', true),
+    passes = new Rate('blazedemo_transaction_passed'),
+    childSum = new Trend('blazedemo_child_transaction_sum', true),
+    journeys = new Counter('blazedemo_journeys_completed'),
+    journeyPass = new Rate('blazedemo_journey_passed');
+
+const reqTime = new Trend('blazedemo_network_duration', true),
+    reqCount = new Counter('blazedemo_network_count'),
+    reqError = new Rate('blazedemo_network_error_rate');
+
+// Scenario and thresholds
+export const options = {
+    scenarios: {
+        browser_demo: durationMode
+            ? {
+                executor: 'constant-vus',
+                vus,
+                duration: '5m',
+                gracefulStop: '15s',
+                options: { browser: { type: 'chromium' } }
+            }
+            : {
+                executor: 'shared-iterations',
+                vus: 1,
+                iterations,
+                maxDuration: '3m',
+                options: { browser: { type: 'chromium' } }
+            }
+    },
+    thresholds: {
+        checks: ['rate==1'],
+        blazedemo_journey_passed: ['rate==1'],
+        blazedemo_journeys_completed: [durationMode ? 'count>0' : `count==${iterations}`]
+    }
+};
+
+export async function runJourney(captureNetwork = false) {
+    journeys.add(0);
+    const iteration = exec.scenario.iterationInTest;
+
+    let active = 'BlazeDemo_T01_Launch_URL',
+        selectedFlight = '',
+        confirmationId = '',
+        journeyOK = false,
+        childTotal = 0,
+        page;
+
+    const started = Date.now(),
+        records = [],
+        pending = new Map(),
+        callbacks = [];
+
+    // Request correlation and transaction helpers
+    const key = req => req.method() + ' ' + req.url();
+    const normalize = u => String(u).split(/[?#]/)[0].replace(/\/[0-9]+(?=\/|$)/g, '/{id}');
+
+    function take(req) {
+        const k = key(req), q = pending.get(k) || [];
+        const r = q.shift();
+
+        if (!q.length) pending.delete(k);
+
+        return r
+    }
+
+    async function transaction(name, action) {
+        active = name;
+        const start = Date.now();
+        let ok = false;
+
+        try {
+            const result = await action();
+            ok = true;
+            return result
+        } finally {
+            const elapsed = Date.now() - start;
+            childTotal += elapsed;
+            tx.add(elapsed, { transaction: name });
+            passes.add(ok, { transaction: name })
+        }
+    }
+
+    function assert(value, label) {
+        if (!check(value, { [label]: v => Boolean(v) })) throw Error(label)
+    }
+
+    async function go(next, locator) {
+        await Promise.all([
+            page.waitForURL(base + '/' + next, { timeout: 30000 }),
+            locator.click()
+        ])
+    }
+
+    try {
+        page = await browser.newPage();
+
+        // Enable request capture only in the network entry point.
+        if (captureNetwork) {
+            page.on('request', req => {
+                const k = key(req), q = pending.get(k) || [];
+
+                q.push({
+                    transaction: active,
+                    method: req.method(),
+                    endpoint: normalize(req.url()),
+                    resource_type: req.resourceType(),
+                    started: Date.now()
+                });
+
+                pending.set(k, q)
+            });
+
+            page.on('requestfinished', req => {
+                const r = take(req);
+                if (!r) return;
+
+                const work = (async () => {
+                    try {
+                        const t = await req.timing(),
+                            response = await req.response(),
+                            status = response ? response.status() : null,
+                            native = Number.isFinite(t.responseEnd) && t.responseEnd > 0,
+                            duration_ms = native ? t.responseEnd : Math.max(0, Date.now() - r.started),
+                            tags = {
+                                transaction: r.transaction,
+                                method: r.method,
+                                endpoint: r.endpoint,
+                                resource_type: r.resource_type
+                            };
+
+                        reqCount.add(1, tags);
+                        reqError.add(status === null || status >= 400, tags);
+                        reqTime.add(duration_ms, tags);
+
+                        records.push({
+                            ...tags,
+                            status,
+                            duration_ms,
+                            duration_source: native ? 'resource_timing' : 'event_elapsed_approximation'
+                        })
+                    } catch (e) {
+                        console.warn('NETWORK_CAPTURE_ERROR ' + String(e))
+                    }
+                })();
+
+                callbacks.push(work);
+                return work
+            });
+
+            page.on('requestfailed', req => {
+                const r = take(req);
+                if (!r) return;
+
+                const tags = {
+                    transaction: r.transaction,
+                    method: r.method,
+                    endpoint: r.endpoint,
+                    resource_type: r.resource_type
+                };
+
+                reqCount.add(1, tags);
+                reqError.add(true, tags);
+
+                records.push({
+                    ...tags,
+                    status: null,
+                    duration_ms: null,
+                    network_failed: true
+                })
+            });
+        }
+
+        // T01 — Launch URL
+        await transaction('BlazeDemo_T01_Launch_URL', async () => {
+            const r = await page.goto(base + '/', { waitUntil: 'load', timeout: 30000 });
+            assert(r && r.status() === 200, 'Homepage HTTP 200');
+            await page.locator('select[name="fromPort"]').waitFor({ state: 'visible' })
+        });
+
+        // T02 — Select departure and destination
+        await transaction('BlazeDemo_T02_Select_Cities', async () => {
+            await page.locator('select[name="fromPort"]').selectOption('Paris');
+            await page.locator('select[name="toPort"]').selectOption('London');
+
+            assert((await page.locator('select[name="fromPort"]').inputValue()) === 'Paris', 'Departure Paris');
+            assert((await page.locator('select[name="toPort"]').inputValue()) === 'London', 'Destination London')
+        });
+
+        // T03 — Find flights
+        await transaction('BlazeDemo_T03_Find_Flights', async () => {
+            await go('reserve.php', page.locator('input[value="Find Flights"]'));
+
+            const h = await page.locator('h3').textContent();
+            assert(h.includes('Paris') && h.includes('London'), 'Paris to London results');
+
+            await page.locator('input[value="Choose This Flight"]').first().waitFor({ state: 'visible' })
+        });
+
+        // T04 — Randomly choose an available flight
+        await transaction('BlazeDemo_T04_Choose_Flight', async () => {
+            const buttons = page.locator('input[value="Choose This Flight"]'),
+                count = await buttons.count();
+
+            assert(count > 0, 'Flights available');
+
+            const i = Math.floor(Math.random() * count);
+            selectedFlight = await page.locator('input[name="flight"]').nth(i).getAttribute('value');
+            assert(Boolean(selectedFlight), 'Selected flight number captured');
+
+            await go('purchase.php', buttons.nth(i));
+            await page.locator('#inputName').waitFor({ state: 'visible' })
+        });
+
+        // T05 — Enter synthetic passenger details
+        await transaction('BlazeDemo_T05_Enter_Passenger_Details', async () => {
+            const values = {
+                inputName: 'Demo Passenger',
+                address: '123 Main Street',
+                city: 'New York',
+                state: 'New York',
+                zipCode: '10001'
+            };
+
+            for (const [k, v] of Object.entries(values)) await page.locator('#' + k).fill(v)
+        });
+
+        // T06 — Enter dummy card details
+        await transaction('BlazeDemo_T06_Enter_Card_Details', async () => {
+            await page.locator('#cardType').selectOption('visa');
+
+            const values = {
+                creditCardNumber: '4111111111111111',
+                creditCardMonth: '12',
+                creditCardYear: '2030',
+                nameOnCard: 'Demo Passenger'
+            };
+
+            for (const [k, v] of Object.entries(values)) await page.locator('#' + k).fill(v)
+        });
+
+        // T07 — Submit mock purchase and extract confirmation ID
+        await transaction('BlazeDemo_T07_Purchase_Flight', async () => {
+            await go('confirmation.php', page.locator('input[value="Purchase Flight"]'));
+
+            const h = await page.locator('h1').textContent();
+            assert(/Thank you for your purchase today/i.test(h), 'Demo confirmation displayed');
+
+            confirmationId = await page.evaluate(() => {
+                const row = [...document.querySelectorAll('table tr')].find(
+                    r => r.cells.length >= 2 && r.cells[0].textContent.trim().toLowerCase() === 'id'
+                );
+
+                return row ? row.cells[1].textContent.trim() : ''
+            });
+
+            assert(Boolean(confirmationId), 'Confirmation ID captured')
+        });
+
+        if (captureNetwork) await Promise.all(callbacks);
+
+        journeys.add(1);
+        journeyOK = true;
+
+        console.log('BLAZEDEMO_RESULT ' + JSON.stringify({
+            iteration,
+            selected_flight_number: selectedFlight,
+            confirmation_id: confirmationId
+        }));
+
+        if (captureNetwork) console.log('BLAZEDEMO_NETWORK ' + JSON.stringify({
+            iteration,
+            requests: records
+        }));
+    } finally {
+        // T00 — Complete launch-to-close timer (including cleanup)
+        try {
+            if (page) await page.close()
+        } finally {
+            const name = 'BlazeDemo_T00_Launch_to_Close',
+                e2e = Date.now() - started;
+
+            tx.add(e2e, { transaction: name });
+            passes.add(journeyOK, { transaction: name });
+            childSum.add(childTotal, { transaction: name });
+            journeyPass.add(journeyOK);
+
+            console.log('BLAZEDEMO_E2E ' + JSON.stringify({
+                iteration,
+                launch_to_close_ms: e2e,
+                child_transaction_sum_ms: childTotal,
+                success: journeyOK
+            }))
+        }
+
+        if (durationMode) sleep(3)
+    }
 }
