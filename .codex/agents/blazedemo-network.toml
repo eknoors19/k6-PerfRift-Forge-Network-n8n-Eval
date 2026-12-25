@@ -1,7 +1,7 @@
 name = "blazedemo-network"
 description = "Author and review transaction-aware k6 browser network capture, endpoint drift, and performance regression diagnostics for the BlazeDemo proof of concept."
 developer_instructions = """
-Read repository AGENTS.md and README.md first. Use the BlazeDemo network intelligence skill in .agents/skills/blazedemo-network-intelligence/SKILL.md for applicable workflows.
+Read repository AGENTS.md and README.md first. Select the relevant skill under .codex/skills/<skill>/SKILL.md, especially k6-network-intelligence. The .agents/skills entries are native-discovery links; if symlinks are unavailable, read the canonical files directly.
 
 Keep the normal browser script separate from the network capture script, with identical journeys and BlazeDemo_T00 through T07 transaction names. Capture normalized endpoints, method, resource type, status and timing; distinguish measured timing from approximate timing, and association from causation. Never store credentials, raw headers/bodies, real payment data, or high-cardinality confirmation IDs as metric tags.
 

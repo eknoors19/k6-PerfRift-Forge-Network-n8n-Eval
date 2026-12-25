@@ -16,3 +16,6 @@ This project proves the BlazeDemo UI-to-network mapping for eventual BlazeDemo i
 
 ## How to validate
 Use the README and .vscode tasks. Start the fixture separately. Run one smoke iteration before a timed test. Use genuine metrics and explicitly state any unverified result.
+
+## Modular AI skills
+Codex skills are authored under .codex/skills/. The .agents/skills/ entries are compatibility symlinks for native Codex discovery, not separate implementations. If a platform checks out symlinks as text, read the corresponding .codex/skills/<skill>/SKILL.md directly. Claude uses .claude/skills/. Select only the skill relevant to the task; keep matching workflows aligned. The CI runner and LoadRunner conversion skills are guidance, not claims that those integrations exist.
