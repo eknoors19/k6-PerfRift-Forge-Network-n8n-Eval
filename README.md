@@ -50,7 +50,7 @@ Each run uses a five-minute constant-VU profile. For lightweight network discove
 k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 --out json=reports/network-discovery.json test/testcases/blazedemo/fixtures/local-network.js
 ```
 
-You can also use VS Code's **Tasks: Run Task** and the matching fixture, baseline, comparison and network tasks. The fixture is not a real booking site; confirmation IDs are synthetic. Timed runs use the separate local fixture entry points, never the public website. Do not load test a public site.
+You can also use VS Code's **Tasks: Run Task** and the matching fixture, baseline, comparison and network tasks. The fixture is not a real booking site; confirmation IDs are synthetic. Timed runs use the separate local fixture entry points, never the public website. Do not load test arbitrary public sites; this specific published test site supports the narrowly capped single-VU demo baseline.
 
 7. Read the k6 console checks, threshold status, iteration count and timing summary. JSON exports are raw time-series observations; aggregate by named transaction and include counts, pass/fail, average, p50, p90 and p95 in seconds. Label incomplete iterations and fixture results. HTML reports, dashboards and cloud execution are optional future integrations, not included here.
 
@@ -170,10 +170,16 @@ Measure manual and assisted authoring independently on an equivalent sanitized w
 The earlier version's three-iteration local smoke validation passed with unique synthetic confirmation IDs; subsequent cloud runtime reset lost the full timed logs. Do not treat this as a verified five-minute baseline or a live-site performance result. The application-folder refactor preserves workflow logic and adjusts paths; runtime validation is still pending. k6 and Chromium must be available to rerun. Browser network access to the public demo was not verified. The private GitHub repository contains source and configuration; it does not run paid CI automatically. Future work includes repeatable migration fixtures, verified baseline/comparison results, API drift comparison, reporting and optional approved CI/observability integration.
 
 ### Actual BlazeDemo URL
-The main browser and network scripts target **https://blazedemo.com** only. They are smoke-only and do not accept localhost or timed public load. For one iteration:
+The main browser and network scripts target **https://blazedemo.com** only. They accept one smoke iteration or a controlled one-VU, five-minute baseline, with 15 seconds of pacing, and do not accept localhost or multi-user public load. For one iteration:
 
 ```bash
 k6 run -e ITERATIONS=1 test/testcases/blazedemo/browser/blazedemo-browser.js
 ```
 
 For local timed validation, use the explicitly separate fixture-only scripts in `test/testcases/blazedemo/fixtures/`; these are synthetic and not live-site results.
+
+**Optional controlled live baseline** (after successful smoke; one VU, 5 minutes, fail-fast, 15-second inter-iteration pacing). BlazeMeter documents BlazeDemo as a sample testing target. No larger public workload is enabled.
+
+```bash
+k6 run -e RUN_MODE=duration -e VUS=1 --out json=reports/live-baseline-1-vu.json test/testcases/blazedemo/browser/blazedemo-browser.js
+```
