@@ -29,8 +29,34 @@ const reqTime = new Trend('blazedemo_network_duration', true),
     reqCount = new Counter('blazedemo_network_count'),
     reqError = new Rate('blazedemo_network_error_rate');
 
+// Individual transaction metrics appear directly in the native k6 summary.
+const transactionNames = [
+    'BlazeDemo_T00_Launch_to_Close',
+    'BlazeDemo_T01_Launch_URL',
+    'BlazeDemo_T02_Select_Cities',
+    'BlazeDemo_T03_Find_Flights',
+    'BlazeDemo_T04_Choose_Flight',
+    'BlazeDemo_T05_Enter_Passenger_Details',
+    'BlazeDemo_T06_Enter_Card_Details',
+    'BlazeDemo_T07_Purchase_Flight'
+];
+
+const transactionMetrics = Object.fromEntries(
+    transactionNames.map(name => [name, {
+        duration: new Trend(name, true),
+        passed: new Rate(name + '_passed')
+    }])
+);
+
+function recordNamedTransaction(name, elapsed, success) {
+    transactionMetrics[name].duration.add(elapsed);
+    transactionMetrics[name].passed.add(success);
+}
+
 // Scenario and thresholds
 export const options = {
+    summaryTimeUnit: 's',
+    summaryTrendStats: ['count', 'avg', 'med', 'p(90)', 'p(95)'],
     scenarios: {
         browser_demo: durationMode
             ? {
@@ -97,7 +123,8 @@ export async function runJourney(captureNetwork = false) {
             const elapsed = Date.now() - start;
             childTotal += elapsed;
             tx.add(elapsed, { transaction: name });
-            passes.add(ok, { transaction: name })
+            passes.add(ok, { transaction: name });
+            recordNamedTransaction(name, elapsed, ok)
         }
     }
 
@@ -302,6 +329,7 @@ export async function runJourney(captureNetwork = false) {
 
             tx.add(e2e, { transaction: name });
             passes.add(journeyOK, { transaction: name });
+            recordNamedTransaction(name, e2e, journeyOK);
             childSum.add(childTotal, { transaction: name });
             journeyPass.add(journeyOK);
 
