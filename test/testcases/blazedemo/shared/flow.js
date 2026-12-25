@@ -216,7 +216,9 @@ export async function runJourney(captureNetwork = false) {
                                 transaction: r.transaction,
                                 method: r.method,
                                 endpoint: r.endpoint,
-                                resource_type: r.resource_type
+                                resource_type: r.resource_type,
+                                http_status: status === null ? 'UNKNOWN' : String(status),
+                                timing_source: native ? 'Native' : 'Approx'
                             };
 
                         reqCount.add(1, tags);
@@ -246,7 +248,9 @@ export async function runJourney(captureNetwork = false) {
                     transaction: r.transaction,
                     method: r.method,
                     endpoint: r.endpoint,
-                    resource_type: r.resource_type
+                    resource_type: r.resource_type,
+                    http_status: 'FAILED',
+                    timing_source: 'Unavailable'
                 };
 
                 reqCount.add(1, tags);
@@ -359,7 +363,7 @@ export async function runJourney(captureNetwork = false) {
         }));
 
         if (captureNetwork) {
-            printNetworkTable(iteration, records);
+            if (__ENV.NETWORK_TABLE === '1') printNetworkTable(iteration, records);
             if (__ENV.NETWORK_RAW === '1') console.log('BLAZEDEMO_NETWORK ' + JSON.stringify({
                 iteration,
                 requests: records
