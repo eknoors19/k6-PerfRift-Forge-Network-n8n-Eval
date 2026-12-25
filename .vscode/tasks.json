@@ -12,14 +12,14 @@
       "problemMatcher": []
     },
     {
-      "label": "Baseline 1 VU / 5m",
+      "label": "Local fixture — Baseline 1 VU / 5m",
       "type": "shell",
       "command": "k6",
       "args": [
         "run",
         "--out",
         "json=reports/baseline-1-vu.json",
-        "test/testcases/blazedemo/browser/blazedemo-browser.js"
+        "test/testcases/blazedemo/fixtures/local-browser.js"
       ],
       "options": {
         "env": {
@@ -32,14 +32,14 @@
       "problemMatcher": []
     },
     {
-      "label": "Comparison 2 VUs / 5m",
+      "label": "Local fixture — Comparison 2 VUs / 5m",
       "type": "shell",
       "command": "k6",
       "args": [
         "run",
         "--out",
         "json=reports/comparison-2-vus.json",
-        "test/testcases/blazedemo/browser/blazedemo-browser.js"
+        "test/testcases/blazedemo/fixtures/local-browser.js"
       ],
       "options": {
         "env": {
@@ -52,14 +52,14 @@
       "problemMatcher": []
     },
     {
-      "label": "Network 2 VUs / 5m",
+      "label": "Local fixture — Network 2 VUs / 5m",
       "type": "shell",
       "command": "k6",
       "args": [
         "run",
         "--out",
         "json=reports/network-2-vus.json",
-        "test/testcases/blazedemo/network/blazedemo-network.js"
+        "test/testcases/blazedemo/fixtures/local-network.js"
       ],
       "options": {
         "env": {
@@ -70,6 +70,17 @@
         }
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Public BlazeDemo smoke (one iteration)",
+      "type": "shell",
+      "command": "k6",
+      "args": [
+        "run",
+        "-e",
+        "ITERATIONS=1",
+        "test/testcases/blazedemo/browser/blazedemo-browser.js"
+      ]
     }
   ]
 }
