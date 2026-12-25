@@ -81,6 +81,49 @@ export const options = {
     }
 };
 
+
+// Network discovery: group completed request records by transaction.
+// Print each line separately so the k6 console logger does not escape newlines.
+function printNetworkTable(iteration, records) {
+    const cells = ['Method', 'Endpoint (query redacted)', 'Type', 'Status', 'Duration (s)', 'Timing'];
+    const rowSets = transactionNames.slice(1).map(name => ({
+        name,
+        rows: records.filter(r => r.transaction === name).map(r => [
+            String(r.method),
+            String(r.endpoint),
+            String(r.resource_type),
+            r.network_failed ? 'FAILED' : String(r.status ?? 'UNKNOWN'),
+            Number.isFinite(r.duration_ms) ? (r.duration_ms / 1000).toFixed(3) : '-',
+            r.duration_source === 'resource_timing' ? 'Native'
+                : r.duration_source === 'event_elapsed_approximation' ? 'Approx' : '-'
+        ])
+    }));
+    const allRows = rowSets.flatMap(group => group.rows);
+    const widths = cells.map((cell, index) => Math.max(cell.length,
+        ...allRows.map(row => row[index].length)));
+    const line = row => row.map((cell, index) => cell.padEnd(widths[index])).join(' | ');
+    const divider = '-'.repeat(line(cells).length);
+
+    console.log('BLAZEDEMO NETWORK DISCOVERY - iteration ' + (iteration + 1));
+    console.log('Recorded requests: ' + records.length);
+    for (const group of rowSets) {
+        console.log('');
+        console.log(group.name + ' (' + group.rows.length + ' captured requests)');
+        if (!group.rows.length) {
+            console.log('No completed requests captured in this transaction.');
+            continue;
+        }
+        console.log(divider);
+        console.log(line(cells));
+        console.log(divider);
+        for (const row of group.rows) console.log(line(row));
+        console.log(divider);
+    }
+    console.log('Native = resource timing; Approx = event elapsed estimate.');
+    console.log('Requests are associated with the transaction active at request start.');
+    console.log('Browser-only discovery; requests not observed or unfinished may be absent.');
+}
+
 export async function runJourney(captureNetwork = false) {
     journeys.add(0);
     const iteration = exec.scenario.iterationInTest;
@@ -315,10 +358,13 @@ export async function runJourney(captureNetwork = false) {
             confirmation_id: confirmationId
         }));
 
-        if (captureNetwork) console.log('BLAZEDEMO_NETWORK ' + JSON.stringify({
-            iteration,
-            requests: records
-        }));
+        if (captureNetwork) {
+            printNetworkTable(iteration, records);
+            if (__ENV.NETWORK_RAW === '1') console.log('BLAZEDEMO_NETWORK ' + JSON.stringify({
+                iteration,
+                requests: records
+            }));
+        }
     } finally {
         // T00 — Complete launch-to-close timer (including cleanup)
         try {
