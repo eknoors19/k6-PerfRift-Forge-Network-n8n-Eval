@@ -12,8 +12,8 @@ const durationMode = __ENV.RUN_MODE === 'duration',
 if (__ENV.BASE_URL && __ENV.BASE_URL.replace(/\/$/, '') !== base)
     throw new Error('This script targets https://blazedemo.com only.');
 
-if (durationMode)
-    throw new Error('Public BlazeDemo is smoke-test only; use a separately authorized environment for timed load.');
+if (durationMode && (vus !== 1 || iterations !== 1))
+    throw new Error('Public BlazeDemo timed baseline is limited to exactly one VU for five minutes.');
 
 if (![1, 2, 3].includes(vus) || !Number.isInteger(iterations) || iterations < 1 || iterations > 3)
     throw new Error('Demo limits: 1–3 VUs or iterations.');
@@ -49,8 +49,8 @@ export const options = {
             }
     },
     thresholds: {
-        checks: ['rate==1'],
-        blazedemo_journey_passed: ['rate==1'],
+        checks: [{ threshold: 'rate==1', abortOnFail: true }],
+        blazedemo_journey_passed: [{ threshold: 'rate==1', abortOnFail: true }],
         blazedemo_journeys_completed: [durationMode ? 'count>0' : `count==${iterations}`]
     }
 };
@@ -313,6 +313,6 @@ export async function runJourney(captureNetwork = false) {
             }))
         }
 
-        if (durationMode) sleep(3)
+        if (durationMode) sleep(15)
     }
 }
