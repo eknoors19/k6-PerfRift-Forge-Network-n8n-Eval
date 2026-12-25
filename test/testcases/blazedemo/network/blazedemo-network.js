@@ -1,3 +1,3 @@
-import { runJourney, options } from '../shared/flow.js';
-export { options };
+import { runJourney, options, handleSummary } from '../shared/flow.js';
+export { options, handleSummary };
 export default async function(){await runJourney(true)}
