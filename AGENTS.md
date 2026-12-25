@@ -22,3 +22,6 @@ Codex skills are authored under .codex/skills/. The .agents/skills/ entries are 
 
 ## New authoring tasks
 Use perfrift-forge for new scripts and migrations; use blazedemo-network for the current browser-network specialist. Accept only authorized sanitized materials; no external issue tracker access without a configured and approved connection. Store newly authored workflows under test/testcases/<application>/<type>/; use the application-specific demo paths. Apply named, stable transactions, configurable approved targets, validation and documented limitations. Use input-specific skills when appropriate. Never assume a generated script is runnable until validated.
+
+## Public URL and separate fixture
+The main browser and network entry points use https://blazedemo.com only, for a small smoke check. Do not pass localhost into them or run timed public load. Optional local fixture-only entry points under test/testcases/blazedemo/fixtures/ retain the synthetic timed workflow; treat them as separate from live-site scripts.
