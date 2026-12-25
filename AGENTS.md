@@ -1,0 +1,18 @@
+# BlazeDemo — k6 Browser Network Intelligence POC
+
+## Scope
+This project proves the BlazeDemo UI-to-network mapping for eventual BlazeDemo integration. Do not claim it is the production BlazeDemo repository. Do not copy confidential client code, credentials, or real payment data. Keep both Codex and Claude compatible; do not add GitHub Copilot configuration.
+
+## Scripts and rules
+- `scripts/blazedemo-browser.js`: baseline/performance script without custom network listeners.
+- `scripts/blazedemo-network.js`: network-discovery/diagnostic script. Keep the two user journeys and transaction names identical.
+- `fixtures/fixture-e2e.py`: optional local mock site. Public demo Chromium connectivity is unresolved; do not load-test a public site or use real payments.
+- `reports/`: tests and generated artifacts. Label local fixture results explicitly.
+- Ordered transactions: BlazeDemo_T00_Launch_to_Close, T01_Launch_URL, T02_Select_Cities, T03_Find_Flights, T04_Choose_Flight, T05_Enter_Passenger_Details, T06_Enter_Card_Details, T07_Purchase_Flight (all prefixed BlazeDemo_). T00 measures complete wall-clock workflow and excludes final think time; record child sum separately.
+- Use async k6 Browser APIs, meaningful UI readiness, and deterministic checks. Capture selected flight number and final confirmation ID dynamically; log them distinctly, without using high-cardinality IDs as metric tags.
+- In discovery mode, capture method, normalized endpoint, type, status, duration and request-start transaction association. Distinguish native timings from approximations, and background/concurrent calls from verified causation. Never collect raw payloads, secrets, or full card data.
+- Baseline 1 VU / 5m then comparison 2 VUs / 5m against same authorized fixture; do not run concurrently. Report Count, Pass, Fail, Avg, p50, p90, p95 in seconds. Verify unique IDs and threshold/exit/check results.
+- Before integrating into BlazeDemo, review its existing repo and CLAUDE.md within approved access, preserve conventions, and test a small allowlisted nonproduction journey first.
+
+## How to validate
+Use the README and .vscode tasks. Start the fixture separately. Run one smoke iteration before a timed test. Use genuine metrics and explicitly state any unverified result.

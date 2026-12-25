@@ -1,0 +1,75 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start local fixture",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "fixtures/fixture-e2e.py"
+      ],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Baseline 1 VU / 5m",
+      "type": "shell",
+      "command": "k6",
+      "args": [
+        "run",
+        "--out",
+        "json=reports/baseline-1-vu.json",
+        "scripts/blazedemo-browser.js"
+      ],
+      "options": {
+        "env": {
+          "BASE_URL": "http://127.0.0.1:8766",
+          "RUN_MODE": "duration",
+          "VUS": "1",
+          "K6_NO_USAGE_REPORT": "true"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Comparison 2 VUs / 5m",
+      "type": "shell",
+      "command": "k6",
+      "args": [
+        "run",
+        "--out",
+        "json=reports/comparison-2-vus.json",
+        "scripts/blazedemo-browser.js"
+      ],
+      "options": {
+        "env": {
+          "BASE_URL": "http://127.0.0.1:8766",
+          "RUN_MODE": "duration",
+          "VUS": "2",
+          "K6_NO_USAGE_REPORT": "true"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Network 2 VUs / 5m",
+      "type": "shell",
+      "command": "k6",
+      "args": [
+        "run",
+        "--out",
+        "json=reports/network-2-vus.json",
+        "scripts/blazedemo-network.js"
+      ],
+      "options": {
+        "env": {
+          "BASE_URL": "http://127.0.0.1:8766",
+          "RUN_MODE": "duration",
+          "VUS": "2",
+          "K6_NO_USAGE_REPORT": "true"
+        }
+      },
+      "problemMatcher": []
+    }
+  ]
+}
