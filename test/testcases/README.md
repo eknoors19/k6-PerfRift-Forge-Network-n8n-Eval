@@ -1,2 +1,3 @@
-# Generated test cases
-Store independently authored scripts under `<suite>/<workflow>/` with descriptive names such as `checkoutBrowser.test.js` or `catalogApi.test.js`. Use only authorized test targets and sanitized input. Keep runtime settings configurable; include a README or run profile with commands, checks and thresholds. Existing BlazeDemo demonstration scripts remain under `scripts/`.
+# Application test suites
+
+Every application gets one directory: `test/testcases/<application>/`. Add only relevant script types: `browser/`, `api/`, `http/` (web protocol), `network/`. Keep shared modules in `shared/`, approved local fixtures in `fixtures/`, and safe workload profiles in `config/`. Include a per-application README for setup, test target, inputs, commands, current coverage, and limitations. New applications should not modify existing suites unless required. The current BlazeDemo suite demonstrates browser and network scripts. API and HTTP directories contain documentation placeholders only.

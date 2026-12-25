@@ -6,7 +6,7 @@
       "type": "shell",
       "command": "python",
       "args": [
-        "fixtures/fixture-e2e.py"
+        "test/testcases/blazedemo/fixtures/fixture-e2e.py"
       ],
       "isBackground": true,
       "problemMatcher": []
@@ -19,7 +19,7 @@
         "run",
         "--out",
         "json=reports/baseline-1-vu.json",
-        "scripts/blazedemo-browser.js"
+        "test/testcases/blazedemo/browser/blazedemo-browser.js"
       ],
       "options": {
         "env": {
@@ -39,7 +39,7 @@
         "run",
         "--out",
         "json=reports/comparison-2-vus.json",
-        "scripts/blazedemo-browser.js"
+        "test/testcases/blazedemo/browser/blazedemo-browser.js"
       ],
       "options": {
         "env": {
@@ -59,7 +59,7 @@
         "run",
         "--out",
         "json=reports/network-2-vus.json",
-        "scripts/blazedemo-network.js"
+        "test/testcases/blazedemo/network/blazedemo-network.js"
       ],
       "options": {
         "env": {

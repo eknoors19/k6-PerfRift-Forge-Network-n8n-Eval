@@ -4,9 +4,9 @@
 This repository is an independent k6 authoring and network intelligence proof of concept. BlazeDemo is a separate example, not the product name. Do not copy confidential client code, credentials, or real payment data. Keep both Codex and Claude compatible; do not add GitHub Copilot configuration.
 
 ## Scripts and rules
-- `scripts/blazedemo-browser.js`: baseline/performance script without custom network listeners.
-- `scripts/blazedemo-network.js`: network-discovery/diagnostic script. Keep the two user journeys and transaction names identical.
-- `fixtures/fixture-e2e.py`: optional local mock site. Public demo Chromium connectivity is unresolved; do not load-test a public site or use real payments.
+- `test/testcases/blazedemo/browser/blazedemo-browser.js`: baseline/performance script without custom network listeners.
+- `test/testcases/blazedemo/network/blazedemo-network.js`: network-discovery/diagnostic script. Keep the two user journeys and transaction names identical.
+- `test/testcases/blazedemo/fixtures/fixture-e2e.py`: optional local mock site. Public demo Chromium connectivity is unresolved; do not load-test a public site or use real payments.
 - `reports/`: tests and generated artifacts. Label local fixture results explicitly.
 - Ordered transactions: BlazeDemo_T00_Launch_to_Close, T01_Launch_URL, T02_Select_Cities, T03_Find_Flights, T04_Choose_Flight, T05_Enter_Passenger_Details, T06_Enter_Card_Details, T07_Purchase_Flight (all prefixed BlazeDemo_). T00 measures complete wall-clock workflow and excludes final think time; record child sum separately.
 - Use async k6 Browser APIs, meaningful UI readiness, and deterministic checks. Capture selected flight number and final confirmation ID dynamically; log them distinctly, without using high-cardinality IDs as metric tags.
@@ -21,4 +21,4 @@ Use the README and .vscode tasks. Start the fixture separately. Run one smoke it
 Codex skills are authored under .codex/skills/. The .agents/skills/ entries are compatibility symlinks for native Codex discovery, not separate implementations. If a platform checks out symlinks as text, read the corresponding .codex/skills/<skill>/SKILL.md directly. Claude uses .claude/skills/. Select only the skill relevant to the task; keep matching workflows aligned. The CI runner and LoadRunner conversion skills are guidance, not claims that those integrations exist.
 
 ## New authoring tasks
-Use perfrift-forge for new scripts and migrations; use blazedemo-network for the current browser-network specialist. Accept only authorized sanitized materials; no external issue tracker access without a configured and approved connection. Store newly authored workflows under test/testcases/<suite>/<workflow>/; retain current demo paths. Apply named, stable transactions, configurable approved targets, validation and documented limitations. Use input-specific skills when appropriate. Never assume a generated script is runnable until validated.
+Use perfrift-forge for new scripts and migrations; use blazedemo-network for the current browser-network specialist. Accept only authorized sanitized materials; no external issue tracker access without a configured and approved connection. Store newly authored workflows under test/testcases/<application>/<type>/; use the application-specific demo paths. Apply named, stable transactions, configurable approved targets, validation and documented limitations. Use input-specific skills when appropriate. Never assume a generated script is runnable until validated.

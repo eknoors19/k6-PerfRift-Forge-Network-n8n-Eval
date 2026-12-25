@@ -1,4 +1,6 @@
-# PerfRift Forge
+# K6 Script Workbench
+
+**Powered by PerfRift Forge** — the independent script-authoring agent for Codex and Claude.
 
 **AI-assisted performance script authoring and migration for k6.** A personal, independent proof of concept with a runnable local demonstration. PerfRift Forge is a working brand name, not a registered trademark.
 
@@ -24,13 +26,13 @@ code .
 4. In a separate terminal start the local demo fixture:
 
 ```bash
-python fixtures/fixture-e2e.py
+python test/testcases/blazedemo/fixtures/fixture-e2e.py
 ```
 
 5. In the second terminal, run a single iteration before anything timed:
 
 ```bash
-k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 scripts/blazedemo-browser.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 test/testcases/blazedemo/browser/blazedemo-browser.js
 ```
 
 If k6 cannot find Chromium, set the environment variable `K6_BROWSER_EXECUTABLE_PATH` to the actual executable path (not a missing wrapper). If necessary set `K6_NO_USAGE_REPORT=true` in your shell. Inspect checks and the console's synthetic confirmation ID. Fix failure before load.
@@ -38,14 +40,14 @@ If k6 cannot find Chromium, set the environment variable `K6_BROWSER_EXECUTABLE_
 6. Run a one-user baseline and then a two-user comparison, sequentially. These exact commands work in PowerShell and Unix terminals:
 
 ```bash
-k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=1 --out json=reports/baseline-1-vu.json scripts/blazedemo-browser.js
-k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=2 --out json=reports/comparison-2-vus.json scripts/blazedemo-browser.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=1 --out json=reports/baseline-1-vu.json test/testcases/blazedemo/browser/blazedemo-browser.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=2 --out json=reports/comparison-2-vus.json test/testcases/blazedemo/browser/blazedemo-browser.js
 ```
 
 Each run uses a five-minute constant-VU profile. For lightweight network discovery, run separately:
 
 ```bash
-k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 --out json=reports/network-discovery.json scripts/blazedemo-network.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 --out json=reports/network-discovery.json test/testcases/blazedemo/network/blazedemo-network.js
 ```
 
 You can also use VS Code's **Tasks: Run Task** and the matching fixture, baseline, comparison and network tasks. The fixture is not a real booking site; confirmation IDs are synthetic. Timed runs are restricted by the script to the localhost fixture. Do not load test a public site.
@@ -107,20 +109,28 @@ Open the repository in a supported, signed-in Codex or Claude Code session. Ask 
 ## Folder structure
 
 ```text
-k6-browser-BlazeDemo/
-├── .codex/agents/       perfrift-forge.toml, blazedemo-network.toml
-├── .codex/skills/       13 modular SKILL.md files
-├── .claude/agents/      perfrift-forge.md, blazedemo-network.md
-├── .claude/skills/      matching 13 modular skills
-├── .agents/skills/      native Codex discovery symlinks only
+k6-script-workbench/
+├── .codex/
+│   ├── agents/
+│   └── skills/
+├── .claude/
+│   ├── agents/
+│   └── skills/
+├── .agents/skills/          Codex discovery links
 ├── .vscode/tasks.json
-├── config/run-profiles.json
-├── fixtures/fixture-e2e.py
-├── scripts/blazedemo-browser.js
-├── scripts/blazedemo-network.js
-├── scripts/flow.js
-├── test/testcases/README.md
-├── reports/            generated local outputs (ignored)
+├── test/testcases/
+│   ├── README.md
+│   └── blazedemo/
+│       ├── README.md
+│       ├── browser/blazedemo-browser.js
+│       ├── network/blazedemo-network.js
+│       ├── shared/flow.js
+│       ├── api/README.md
+│       ├── http/README.md
+│       ├── fixtures/fixture-e2e.py
+│       └── config/run-profiles.json
+├── reports/
+├── .gitignore
 ├── AGENTS.md
 ├── CLAUDE.md
 └── README.md
@@ -145,7 +155,7 @@ The .agents/skills compatibility symlinks point to the canonical Codex skills; t
 
 ## Naming and output conventions
 
-For new workflows use `test/testcases/<suite>/<workflow>/` and descriptive JavaScript filenames such as `catalogBrowser.test.js` or `catalogApi.test.js`. Keep synthetic data and safe run profiles separate. Use upper snake case for environment variables. Use ordered `<App>_T00_Launch_to_Close`, `<App>_T01_...` labels; keep unique IDs out of metric tags. For the existing demonstration, T00 measures actual wall-clock elapsed including browser lifecycle, and the sum of T01–T07 is a separate measure. The existing demo uses Launch URL, Select Cities, Find Flights, Choose Flight, Enter Passenger Details, Enter Card Details and Purchase Flight.
+For each new application create a dedicated directory under `test/testcases/` with relevant `browser/`, `api/`, `http/`, `network/`, `shared/`, `config/` and `fixtures/` subdirectories as needed. Use `test/testcases/<application>/<type>/` and descriptive JavaScript filenames such as `catalogBrowser.test.js` or `catalogApi.test.js`. Keep synthetic data and safe run profiles separate. Use upper snake case for environment variables. Use ordered `<App>_T00_Launch_to_Close`, `<App>_T01_...` labels; keep unique IDs out of metric tags. For the existing demonstration, T00 measures actual wall-clock elapsed including browser lifecycle, and the sum of T01–T07 is a separate measure. The existing demo uses Launch URL, Select Cities, Find Flights, Choose Flight, Enter Passenger Details, Enter Card Details and Purchase Flight.
 
 ## Validation and security
 
@@ -157,4 +167,4 @@ Measure manual and assisted authoring independently on an equivalent sanitized w
 
 ## Current validation and limitations
 
-Earlier three-iteration local smoke validation passed with unique synthetic confirmation IDs; subsequent cloud runtime reset lost the full timed logs. Do not treat this as a verified five-minute baseline or a live-site performance result. k6 and Chromium must be available to rerun. Browser network access to the public demo was not verified. The private GitHub repository contains source and configuration; it does not run paid CI automatically. Future work includes repeatable migration fixtures, verified baseline/comparison results, API drift comparison, reporting and optional approved CI/observability integration.
+The earlier version's three-iteration local smoke validation passed with unique synthetic confirmation IDs; subsequent cloud runtime reset lost the full timed logs. Do not treat this as a verified five-minute baseline or a live-site performance result. The application-folder refactor preserves workflow logic and adjusts paths; runtime validation is still pending. k6 and Chromium must be available to rerun. Browser network access to the public demo was not verified. The private GitHub repository contains source and configuration; it does not run paid CI automatically. Future work includes repeatable migration fixtures, verified baseline/comparison results, API drift comparison, reporting and optional approved CI/observability integration.
