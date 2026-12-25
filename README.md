@@ -32,7 +32,7 @@ python test/testcases/blazedemo/fixtures/fixture-e2e.py
 5. In the second terminal, run a single iteration before anything timed:
 
 ```bash
-k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 test/testcases/blazedemo/browser/blazedemo-browser.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 test/testcases/blazedemo/fixtures/local-browser.js
 ```
 
 If k6 cannot find Chromium, set the environment variable `K6_BROWSER_EXECUTABLE_PATH` to the actual executable path (not a missing wrapper). If necessary set `K6_NO_USAGE_REPORT=true` in your shell. Inspect checks and the console's synthetic confirmation ID. Fix failure before load.
@@ -40,17 +40,17 @@ If k6 cannot find Chromium, set the environment variable `K6_BROWSER_EXECUTABLE_
 6. Run a one-user baseline and then a two-user comparison, sequentially. These exact commands work in PowerShell and Unix terminals:
 
 ```bash
-k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=1 --out json=reports/baseline-1-vu.json test/testcases/blazedemo/browser/blazedemo-browser.js
-k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=2 --out json=reports/comparison-2-vus.json test/testcases/blazedemo/browser/blazedemo-browser.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=1 --out json=reports/baseline-1-vu.json test/testcases/blazedemo/fixtures/local-browser.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e RUN_MODE=duration -e VUS=2 --out json=reports/comparison-2-vus.json test/testcases/blazedemo/fixtures/local-browser.js
 ```
 
 Each run uses a five-minute constant-VU profile. For lightweight network discovery, run separately:
 
 ```bash
-k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 --out json=reports/network-discovery.json test/testcases/blazedemo/network/blazedemo-network.js
+k6 run -e BASE_URL=http://127.0.0.1:8766 -e ITERATIONS=1 --out json=reports/network-discovery.json test/testcases/blazedemo/fixtures/local-network.js
 ```
 
-You can also use VS Code's **Tasks: Run Task** and the matching fixture, baseline, comparison and network tasks. The fixture is not a real booking site; confirmation IDs are synthetic. Timed runs are restricted by the script to the localhost fixture. Do not load test a public site.
+You can also use VS Code's **Tasks: Run Task** and the matching fixture, baseline, comparison and network tasks. The fixture is not a real booking site; confirmation IDs are synthetic. Timed runs use the separate local fixture entry points, never the public website. Do not load test a public site.
 
 7. Read the k6 console checks, threshold status, iteration count and timing summary. JSON exports are raw time-series observations; aggregate by named transaction and include counts, pass/fail, average, p50, p90 and p95 in seconds. Label incomplete iterations and fixture results. HTML reports, dashboards and cloud execution are optional future integrations, not included here.
 
@@ -168,3 +168,12 @@ Measure manual and assisted authoring independently on an equivalent sanitized w
 ## Current validation and limitations
 
 The earlier version's three-iteration local smoke validation passed with unique synthetic confirmation IDs; subsequent cloud runtime reset lost the full timed logs. Do not treat this as a verified five-minute baseline or a live-site performance result. The application-folder refactor preserves workflow logic and adjusts paths; runtime validation is still pending. k6 and Chromium must be available to rerun. Browser network access to the public demo was not verified. The private GitHub repository contains source and configuration; it does not run paid CI automatically. Future work includes repeatable migration fixtures, verified baseline/comparison results, API drift comparison, reporting and optional approved CI/observability integration.
+
+### Actual BlazeDemo URL
+The main browser and network scripts target **https://blazedemo.com** only. They are smoke-only and do not accept localhost or timed public load. For one iteration:
+
+```bash
+k6 run -e ITERATIONS=1 test/testcases/blazedemo/browser/blazedemo-browser.js
+```
+
+For local timed validation, use the explicitly separate fixture-only scripts in `test/testcases/blazedemo/fixtures/`; these are synthetic and not live-site results.
