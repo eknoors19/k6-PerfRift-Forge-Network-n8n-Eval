@@ -56,7 +56,7 @@ function recordNamedTransaction(name, elapsed, success) {
 // Scenario and thresholds
 export const options = {
     summaryTimeUnit: 's',
-    summaryTrendStats: ['count', 'avg', 'med', 'p(90)', 'p(95)'],
+    summaryTrendStats: ['count', 'avg', 'p(50)', 'p(90)', 'p(95)'],
     scenarios: {
         browser_demo: durationMode
             ? {
@@ -343,4 +343,83 @@ export async function runJourney(captureNetwork = false) {
 
         if (durationMode) sleep(15)
     }
+}
+
+// One transaction per row, combining timing and outcome metrics.
+// Supports legacy and versioned k6 machine-readable summaries.
+export function handleSummary(data) {
+    const modern = data.results?.metrics;
+    const checkMetrics = data.results?.checks?.metrics || [];
+
+    function values(name) {
+        if (Array.isArray(modern)) {
+            return modern.find(metric => metric.name === name)?.values
+                || checkMetrics.find(metric => metric.name === name)?.values
+                || {};
+        }
+        return data.metrics?.[name]?.values || {};
+    }
+
+    function outcomes(rate) {
+        if (Number.isFinite(rate.matches) && Number.isFinite(rate.total)) {
+            return { pass: rate.matches, fail: rate.total - rate.matches, count: rate.total };
+        }
+        if (Number.isFinite(rate.passes) && Number.isFinite(rate.fails)) {
+            return { pass: rate.passes, fail: rate.fails, count: rate.passes + rate.fails };
+        }
+        return { pass: 0, fail: 0, count: 0 };
+    }
+
+    function seconds(ms) {
+        return Number.isFinite(ms) ? (ms / 1000).toFixed(3) : '-';
+    }
+
+    const header = [
+        'Transaction'.padEnd(44),
+        'Count'.padStart(7),
+        'Pass'.padStart(7),
+        'Fail'.padStart(7),
+        'Avg (s)'.padStart(10),
+        'p50 (s)'.padStart(10),
+        'p90 (s)'.padStart(10),
+        'p95 (s)'.padStart(10)
+    ].join(' | ');
+
+    const divider = '-'.repeat(header.length);
+    const rows = transactionNames.map(name => {
+        const duration = values(name);
+        const outcome = outcomes(values(name + '_passed'));
+        const count = duration.count ?? outcome.count;
+        return [
+            name.padEnd(44),
+            String(count).padStart(7),
+            String(outcome.pass).padStart(7),
+            String(outcome.fail).padStart(7),
+            (count ? seconds(duration.avg) : '-').padStart(10),
+            (count ? seconds(duration['p(50)'] ?? duration.med) : '-').padStart(10),
+            (count ? seconds(duration['p(90)']) : '-').padStart(10),
+            (count ? seconds(duration['p(95)']) : '-').padStart(10)
+        ].join(' | ');
+    });
+
+    const checks = outcomes(values('checks_succeeded'));
+    const legacyChecks = outcomes(values('checks'));
+    const actualChecks = checks.count ? checks : legacyChecks;
+    const completed = values('blazedemo_journeys_completed').count ?? 0;
+
+    const lines = [
+        '',
+        'BLAZEDEMO TRANSACTION SUMMARY — seconds',
+        divider,
+        header,
+        divider,
+        ...rows,
+        divider,
+        'Checks passed: ' + actualChecks.pass + ' / ' + actualChecks.count,
+        'Completed journeys: ' + completed,
+        'Transaction counts reflect recorded attempts; not reached steps show zero.',
+        'k6 exit code remains authoritative for threshold and execution failures.',
+        ''
+    ];
+    return { stdout: lines.join('\n') + '\n' };
 }
