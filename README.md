@@ -28,8 +28,8 @@
 2. Clone the private repository with your authorized GitHub account; open the root in VS Code.
 
 ```bash
-git clone https://github.com/eknoors19/k6-PerfRift-Forge-Network-n8n.git
-cd k6-PerfRift-Forge-Network-n8n
+git clone https://github.com/eknoors19/k6-PerfRift-Forge-Network-n8n-Eval.git
+cd k6-PerfRift-Forge-Network-n8n-Eval
 code .
 ```
 
@@ -120,7 +120,7 @@ Open the repository in a supported, signed-in Codex or Claude Code session. Ask 
 ## Folder structure
 
 ```text
-k6-PerfRift-Forge-Network-n8n/
+k6-PerfRift-Forge-Network-n8n-Eval/
 ├── .codex/
 │   ├── agents/
 │   └── skills/
