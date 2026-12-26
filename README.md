@@ -1,6 +1,6 @@
-# PerfRift Forge | k6 Script Workbench
+# PerfRift | k6 Forge, Network & n8n
 
-**Powered by PerfRift Forge** — the independent script-authoring agent for Codex and Claude.
+**PerfRift Forge** (script authoring), **PerfRift Network** (browser diagnostics), and **n8n** (local test orchestration).
 
 **AI-assisted performance script authoring and migration for k6.** A personal, independent proof of concept with a runnable local demonstration. PerfRift Forge is a working brand name, not a registered trademark.
 
@@ -17,8 +17,8 @@
 2. Clone the private repository with your authorized GitHub account; open the root in VS Code.
 
 ```bash
-git clone https://github.com/eknoors19/k6-PerfRiftForge.git
-cd k6-PerfRiftForge
+git clone https://github.com/eknoors19/k6-PerfRift-Forge-Network-n8n.git
+cd k6-PerfRift-Forge-Network-n8n
 code .
 ```
 
@@ -88,7 +88,7 @@ You can also use VS Code's **Tasks: Run Task** and the matching fixture, baselin
 | 7. JMeter | Sanitized JMX, CSV schema, workload and plugin details | Mapped k6 scenarios, samplers, assertions, extractors and pacing; unsupported elements reported. |
 | 8. API spec/request examples | OpenAPI, authorized cURL or request/response examples | Protocol script with expected outcomes and approved synthetic test data. |
 
-These are instructions for an AI-assisted authoring workflow. Only the included local browser demo has undergone prior smoke validation; each new input must be verified. No issue-tracker integration, importer, CI pipeline or paid execution service is preconfigured.
+These are instructions for an AI-assisted authoring workflow. The included demo scripts have undergone manual smoke validation; each new input must be verified. No issue-tracker integration, importer, CI pipeline or paid execution service is preconfigured.
 
 ## Use the authoring agent
 
@@ -109,7 +109,7 @@ Open the repository in a supported, signed-in Codex or Claude Code session. Ask 
 ## Folder structure
 
 ```text
-k6-PerfRiftForge/
+k6-PerfRift-Forge-Network-n8n/
 ├── .codex/
 │   ├── agents/
 │   └── skills/
@@ -176,7 +176,7 @@ Measure manual and assisted authoring independently on an equivalent sanitized w
 
 ## Current validation and limitations
 
-The earlier version's three-iteration local smoke validation passed with unique synthetic confirmation IDs; subsequent cloud runtime reset lost the full timed logs. Do not treat this as a verified five-minute baseline or a live-site performance result. The application-folder refactor preserves workflow logic and adjusts paths; runtime validation is still pending. k6 and Chromium must be available to rerun. Browser network access to the public demo was not verified. The private GitHub repository contains source and configuration; it does not run paid CI automatically. Future work includes repeatable migration fixtures, verified baseline/comparison results, API drift comparison, reporting and optional approved CI/observability integration.
+The initial local fixture smoke passed with unique synthetic confirmation IDs; its earlier cloud timed logs were not retained. Subsequent manual Windows PC validation reported 13 completed iterations and 104/104 checks on a five-minute, one-VU BlazeDemo baseline; a browser shutdown error was observed and final exit status was not confirmed. Restful Booker API and Sauce Demo browser/network smoke tests were also reported as passing. These are demo observations, not production workload or capacity claims. The private GitHub repository contains source and configuration; it does not run paid CI automatically. Future work includes repeatable migration fixtures, verified baseline/comparison results, API drift comparison, reporting and optional approved CI/observability integration.
 
 ### Actual BlazeDemo URL
 The main browser and network scripts target **https://blazedemo.com** only. They accept one smoke iteration or a controlled one-VU, five-minute baseline, with 15 seconds of pacing, and do not accept localhost or multi-user public load. For one iteration:
@@ -202,4 +202,4 @@ Both public sample sites are smoke-only (one VU, one iteration); follow the appl
 
 ## Optional n8n orchestration (learning starter)
 
-The two agents remain independent. Use the [local n8n Community Edition setup guide](orchestration/n8n/README.md) to import an application-selection form, validate an allowlisted smoke profile, trigger the existing k6 runner and inspect its checks, exit code, network counts and artifact paths. No paid n8n subscription, scheduled public load, external database or automatic agent invocation is required. Local workflow and runner validation on an installed n8n instance is the next step; no live n8n execution is claimed.
+The two agents remain independent. Use the [local n8n Community Edition setup guide](orchestration/n8n/README.md) to import an application-selection form, validate an allowlisted smoke profile, trigger the existing k6 runner and inspect its checks, exit code, network counts and artifact paths. No paid n8n subscription, scheduled public load, external database or automatic agent invocation is required. On December 25, 2026, the local n8n workflow was user-verified on Windows with n8n 2.50.20 and k6 2.4.0: Restful Booker API (10/10 checks), Sauce Demo browser (7/7 checks), and Sauce Demo network (23 observed requests, 21 pass and 2 fail; journey PASS, CSV and JSON generated). The two request failures remain separate from the passing journey. Slack, shared hosting and enterprise integrations are future work.
