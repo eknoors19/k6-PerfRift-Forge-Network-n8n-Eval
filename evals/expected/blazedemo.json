@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "source": "Synthetic isolated fixture contract; independently maintained; review before treating as production acceptance criteria.",
+  "transactions": [
+    "BlazeDemo_T00_Launch_to_Close",
+    "BlazeDemo_T01_Launch_URL",
+    "BlazeDemo_T02_Select_Cities",
+    "BlazeDemo_T03_Find_Flights",
+    "BlazeDemo_T04_Choose_Flight",
+    "BlazeDemo_T05_Enter_Passenger_Details",
+    "BlazeDemo_T06_Enter_Card_Details",
+    "BlazeDemo_T07_Purchase_Flight"
+  ],
+  "minimumChecks": 8,
+  "expectedRequests": [
+    {
+      "transaction": "BlazeDemo_T01_Launch_URL",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "transaction": "BlazeDemo_T03_Find_Flights",
+      "method": "POST",
+      "path": "/reserve.php",
+      "status": 200
+    },
+    {
+      "transaction": "BlazeDemo_T04_Choose_Flight",
+      "method": "POST",
+      "path": "/purchase.php",
+      "status": 200
+    },
+    {
+      "transaction": "BlazeDemo_T07_Purchase_Flight",
+      "method": "POST",
+      "path": "/confirmation.php",
+      "status": 200
+    }
+  ],
+  "knownOptionalNoise": [
+    "/favicon.ico"
+  ],
+  "metricNames": {
+    "transaction": "blazedemo_ui_transaction_duration",
+    "pass": "blazedemo_transaction_passed",
+    "journeys": "blazedemo_journeys_completed",
+    "journeyPass": "blazedemo_journey_passed",
+    "childSum": "blazedemo_child_transaction_sum"
+  }
+}

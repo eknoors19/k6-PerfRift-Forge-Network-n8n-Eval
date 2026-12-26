@@ -7,3 +7,7 @@ node_modules/
 
 inputs/
 *.har
+
+# Agent eval submissions and runtime artifacts (local only)
+evals/submissions/
+evals/reports/

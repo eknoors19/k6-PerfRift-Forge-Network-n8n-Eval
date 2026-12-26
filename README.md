@@ -1,12 +1,23 @@
-# PerfRift | k6 Forge, Network & n8n
+# PerfRift | k6 Forge, Network, n8n & Eval
 
-**PerfRift Forge** (script authoring), **PerfRift Network** (browser diagnostics), and **n8n** (local test orchestration).
+**PerfRift Forge** (script authoring), **PerfRift Network** (browser diagnostics), **n8n** (local test orchestration), and **PerfRift Judge** (optional qualitative evaluation).
 
 **AI-assisted performance script authoring and migration for k6.** A personal, independent proof of concept with a runnable local demonstration. PerfRift Forge is a working brand name, not a registered trademark.
+
+## Start here
+
+| Capability | Where to go |
+|---|---|
+| Generate or migrate k6 scripts | [PerfRift Forge](#use-the-authoring-agent) |
+| Map browser requests to transactions | [Script types and sample applications](#three-script-types) |
+| Run self-service tests | [n8n orchestration](orchestration/n8n/README.md) |
+| Evaluate AI-generated scripts | [PerfRift Agent Evaluation](evals/README.md) |
+| Review explanations and hallucination risks | [PerfRift Judge](evals/judge/README.md) |
 
 ## What you get
 
 - **perfrift-forge**: generates or migrates k6 JavaScript using authorized source material.
+- **perfrift-judge**: optional advisory evaluator of Forge and Network outputs against the deterministic scorecard. It does not override execution results.
 - **perfrift-network**: application-independent browser network specialist; analyzes transaction-associated requests, endpoint drift and regression evidence. Works with BlazeDemo, Sauce Demo and other authorized browser workflows.
 - Browser performance and separate network-capture demo entry points, shared workflow, a synthetic local fixture, VS Code tasks and modular skills for Codex and Claude Code.
 - No company systems, code, credentials or proprietary documentation. This project is not a hosted service or a deterministic converter.
@@ -137,6 +148,7 @@ k6-PerfRift-Forge-Network-n8n/
 │       ├── README.md
 │       ├── browser/saucedemo-browser.js
 │       └── network/ (saucedemo-network.js and network-report.mjs)
+├── evals/                  Independent agent evaluation and judge rubric
 ├── orchestration/n8n/      Local smoke workflow and runner
 ├── reports/
 ├── .gitignore
@@ -202,4 +214,22 @@ Both public sample sites are smoke-only (one VU, one iteration); follow the appl
 
 ## Optional n8n orchestration (learning starter)
 
-The two agents remain independent. Use the [local n8n Community Edition setup guide](orchestration/n8n/README.md) to import an application-selection form, validate an allowlisted smoke profile, trigger the existing k6 runner and inspect its checks, exit code, network counts and artifact paths. No paid n8n subscription, scheduled public load, external database or automatic agent invocation is required. On December 25, 2026, the local n8n workflow was user-verified on Windows with n8n 2.50.20 and k6 2.4.0: Restful Booker API (10/10 checks), Sauce Demo browser (7/7 checks), and Sauce Demo network (23 observed requests, 21 pass and 2 fail; journey PASS, CSV and JSON generated). The two request failures remain separate from the passing journey. Slack, shared hosting and enterprise integrations are future work.
+The authoring and network agents remain independent of orchestration; the evaluation runner and optional Judge are separate. Use the [local n8n Community Edition setup guide](orchestration/n8n/README.md) to import an application-selection form, validate an allowlisted smoke profile, trigger the existing k6 runner and inspect its checks, exit code, network counts and artifact paths. No paid n8n subscription, scheduled public load, external database or automatic agent invocation is required. On December 25, 2026, the local n8n workflow was user-verified on Windows with n8n 2.50.20 and k6 2.4.0: Restful Booker API (10/10 checks), Sauce Demo browser (7/7 checks), and Sauce Demo network (23 observed requests, 21 pass and 2 fail; journey PASS, CSV and JSON generated). The two request failures remain separate from the passing journey. Slack, shared hosting and enterprise integrations are future work.
+
+## Agent evaluation (new)
+
+- **Author:** PerfRift Forge generates the k6 script; PerfRift Network generates or reviews network capture.
+- **Expected result:** An independently maintained, human-reviewed oracle describes required transactions and exact synthetic request mapping.
+- **Execution:** Python evaluation runner starts an isolated local fixture, executes the reviewed candidate via k6 and independently verifies real server-side evidence, metrics and console output.
+- **Judge:** PerfRift Judge is optional; it reviews qualitative reasoning and unsupported claims without changing the deterministic result.
+- **Starter cases:** Forge and Network for synthetic BlazeDemo, with positive/negative tests. No automatic paid agent calls or new live-site load.
+
+From repo root, run:
+
+```powershell
+python -m unittest discover -s evals -p "test_*.py" -v
+python evals/evaluate.py forge --reference
+python evals/evaluate.py network --reference
+```
+
+Reference checks calibrate the evaluator; they are not evaluations of generated outputs. Follow the [step-by-step evaluation guide](evals/README.md) to submit a newly generated script and inspect the scorecard. Actual browser execution depends on your local browser-capable environment.

@@ -30,3 +30,8 @@ The main browser and network entry points use https://blazedemo.com only, for sm
 - Restful Booker: API-only smoke under `test/testcases/restful-booker/api/`; the four requests have individual metrics and checks.
 - Sauce Demo: browser smoke and separate network capture/CSV runner under `test/testcases/sauce-demo/`. Use the application README for its approved one-VU, one-iteration profile.
 - `perfrift-network` is shared guidance for all browser applications; retain application-specific script filenames and transaction labels.
+
+## Independent agent evaluation
+- Read [evals/README.md](evals/README.md) for the isolated BlazeDemo starter. Use the case prompt and appropriate agent only for candidate generation; for blind tests do not give the author the reference implementation, expected files or evaluator.
+- Do not alter acceptance criteria, expected results, fixtures or reports to make a candidate pass. Save candidate scripts under evals/submissions/ only, and run them only after a human review in a safe isolated environment with outbound traffic blocked.
+- Use perfrift-judge for optional read-only semantic review after deterministic evaluation. It must not override PASS, FAIL or BLOCKED or invent execution evidence. Keep judge review separate from automated scores.
