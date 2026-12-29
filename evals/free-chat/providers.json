@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "verified_on": "2026-12-29",
+  "providers": {
+    "deepseek": {
+      "name": "DeepSeek",
+      "url": "https://chat.deepseek.com/",
+      "mode": "Free web/app chat; record actual shown model or mode (for example Expert or Instant), not an assumed V4-Pro.",
+      "sources": [
+        "https://www.deepseek.com/en/download/",
+        "https://www.deepseek.com/en/news/v4-preview/"
+      ],
+      "qualification": "Official chat is free. API/hosted inference is separate and may be billed."
+    },
+    "qwen": {
+      "name": "Qwen Studio",
+      "url": "https://qwen.ai/",
+      "mode": "Use free chat and select an available text/coding model; record exact UI label. Do not assume Qwen4-Max is free.",
+      "sources": [
+        "https://qwen.ai/qwenchat",
+        "https://qwen.ai/blog?id=qwen4-max"
+      ],
+      "qualification": "Official Qwen Studio is free; the Qwen4-Max Token Plan/API is separate and can be paid."
+    },
+    "kimi": {
+      "name": "Kimi",
+      "url": "https://www.kimi.com/",
+      "mode": "Free-user Instant mode only. Record the visible mode as Instant; never report an underlying model you cannot verify.",
+      "sources": [
+        "https://www.kimi.com/en/help/others/model-mode-selection",
+        "https://www.kimi.com/en/help/new-user-guide/agentic-chat"
+      ],
+      "qualification": "Official help confirms free users default to Instant with basic allowances. K3.1 Pro/K3.2 Flash use membership credits; omit them from the free-only workflow."
+    },
+    "glm": {
+      "name": "Z.ai / GLM",
+      "url": "https://chat.z.ai/",
+      "mode": "Use only guest/free chat when available; current guest UI displays GLM-5.3-Flash. Older official GLM-5 free chat announcement is not a current access guarantee. Record actual label.",
+      "sources": [
+        "https://chat.z.ai/",
+        "https://z.ai/blog/glm-5",
+        "https://docs.z.ai/guides/overview/pricing"
+      ],
+      "qualification": "Conditional free route: official site has guest chat and previously advertised GLM-5 free chat. If the current session requires a paid plan, skip. Official GLM-4.7-Flash API is listed free, but requires account/key and is NOT invoked here."
+    }
+  }
+}

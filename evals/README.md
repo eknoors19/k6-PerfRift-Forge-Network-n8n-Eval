@@ -75,6 +75,10 @@ python evals/evaluate.py network --script evals/submissions/network-codex.js --r
 
 Repeat with the alternate provider for a fair comparison on the same case. No automatic AI provider call is made. Actual model generation may use your existing IDE account; review provider limits/costs.
 
+### Free chat challengers
+
+Use [the free chat provider guide](free-chat/README.md) for DeepSeek, Qwen, Kimi Instant and conditional GLM. From the repository root, `python evals/free_chat.py --list` shows verified access notes, and `python evals/free_chat.py --provider deepseek --role forge` builds a standalone synthetic prompt with the provider role and shared skills. Copy into a fresh free chat manually; freeze and review the resulting candidate before running the same evaluator. No free hosted API is implied. Never upload a whole repo, company data, the expected oracle or working reference implementation to candidate generation. Three separate fresh generations measure generation repeatability; repeated runs of one file measure runtime stability.
+
 ## 5. Scorecard
 
 Each run creates a unique report folder with `scorecard.json`, separate trial logs, raw k6 JSONL, server audit and detailed checks. It records the candidate and oracle hashes, provider/model/revision, pass counts and failures. **PASS** means every required check passed on every trial; **FAIL** means at least one check failed; **BLOCKED** indicates a runner or fixture startup/timeout issue. The exit status is nonzero for failures and blockers. A browser launch failure is typically reported as a k6 failure; inspect engine.log rather than treating it as a proven agent defect.

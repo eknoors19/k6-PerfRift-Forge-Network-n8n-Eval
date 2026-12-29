@@ -13,6 +13,7 @@
 | Run self-service tests | [n8n orchestration](orchestration/n8n/README.md) |
 | Evaluate AI-generated scripts | [PerfRift Agent Evaluation](evals/README.md) |
 | Review explanations and hallucination risks | [PerfRift Judge](evals/judge/README.md) |
+| Compare free model challengers | [Free chat provider agents and skills](evals/free-chat/README.md) |
 
 ## What you get
 
@@ -149,6 +150,7 @@ k6-PerfRift-Forge-Network-n8n-Eval/
 │       ├── browser/saucedemo-browser.js
 │       └── network/ (saucedemo-network.js and network-report.mjs)
 ├── evals/                  Independent agent evaluation and judge rubric
+│   └── free-chat/          DeepSeek, Qwen, Kimi Instant and conditional GLM prompt packs
 ├── orchestration/n8n/      Local smoke workflow and runner
 ├── reports/
 ├── .gitignore
@@ -233,3 +235,7 @@ python evals/evaluate.py network --reference
 ```
 
 Reference checks calibrate the evaluator; they are not evaluations of generated outputs. Follow the [step-by-step evaluation guide](evals/README.md) to submit a newly generated script and inspect the scorecard. Actual browser execution depends on your local browser-capable environment.
+
+### Free chat challengers — no paid integration
+
+For personal synthetic evaluations, the [free model workflow](evals/free-chat/README.md) includes reusable provider-specific Forge, Network and Judge instructions and skills for DeepSeek, Qwen, Kimi Instant and conditional free GLM chat. Generate a blind prompt offline using `python evals/free_chat.py --provider deepseek --role forge`, paste it manually into the provider's free chat and evaluate the reviewed standalone JS locally. No paid API, account, model download or native chat auto-discovery is assumed. Record the actual model/mode and use only a no-charge allowance. Existing Codex and Claude workflows remain unchanged.
