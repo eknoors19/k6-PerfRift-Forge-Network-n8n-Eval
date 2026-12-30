@@ -14,6 +14,7 @@
 | Evaluate AI-generated scripts | [PerfRift Agent Evaluation](evals/README.md) |
 | Review explanations and hallucination risks | [PerfRift Judge](evals/judge/README.md) |
 | Compare free model challengers | [Free chat provider agents and skills](evals/free-chat/README.md) |
+| Run functional UI automation | [Playwright JavaScript + TypeScript and n8n](playwright/README.md) |
 
 ## What you get
 
@@ -239,3 +240,18 @@ Reference checks calibrate the evaluator; they are not evaluations of generated 
 ### Free chat challengers — no paid integration
 
 For personal synthetic evaluations, the [free model workflow](evals/free-chat/README.md) includes reusable provider-specific Forge, Network and Judge instructions and skills for DeepSeek, Qwen, Kimi Instant and conditional free GLM chat. Generate a blind prompt offline using `python evals/free_chat.py --provider deepseek --role forge`, paste it manually into the provider's free chat and evaluate the reviewed standalone JS locally. No paid API, account, model download or native chat auto-discovery is assumed. Record the actual model/mode and use only a no-charge allowance. Existing Codex and Claude workflows remain unchanged.
+
+## Playwright functional QA + n8n (new)
+
+The optional [Playwright module](playwright/README.md) adds TypeScript BlazeDemo and JavaScript Sauce Demo UI tests, page objects, assertions, synthetic local fixtures, HTML/JSON/JUnit reports and a separate n8n self-service workflow. It maps the existing k6 T01–T07 business actions but tests correctness rather than load. Its loopback runner on port 8668 is separate from k6's port 8667; all n8n executions are fixture-only. No existing k6, Forge, Network, Eval or Judge entry points are changed.
+
+From the repository root:
+
+```bash
+cd playwright
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Follow the module README to import the Playwright workflow and connect the runner. Manual public-site smoke is optional and limited to the original authorized training targets; no public load or recurring runs.

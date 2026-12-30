@@ -1,0 +1,23 @@
+{
+  "name": "perfrift-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:blazedemo": "playwright test tests/blazedemo.spec.ts",
+    "test:sauce": "playwright test tests/sauce-demo.spec.js",
+    "test:runner": "node --test runner/runner.test.mjs runner/workflow.test.mjs",
+    "report": "playwright show-report reports/latest/html",
+    "runner": "node runner/server.mjs",
+    "test:public": "node scripts/public-smoke.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/node": "22.19.1",
+    "typescript": "5.9.3"
+  }
+}

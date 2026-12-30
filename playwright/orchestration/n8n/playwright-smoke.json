@@ -1,0 +1,164 @@
+{
+  "name": "PerfRift — Playwright UI Smoke (Local Fixtures)",
+  "nodes": [
+    {
+      "name": "Choose Playwright smoke",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "72d1ca50-bc61-4a0d-9c1c-5993eee09001",
+      "webhookId": "ab1123e7-a499-4047-aead-5b9627100001",
+      "parameters": {
+        "formTitle": "PerfRift — Playwright UI smoke",
+        "formDescription": "Synthetic local fixtures only; select an approved profile.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Application",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "BlazeDemo"
+                  },
+                  {
+                    "option": "Sauce Demo"
+                  },
+                  {
+                    "option": "All"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "buttonLabel": "Run UI tests"
+        }
+      }
+    },
+    {
+      "name": "Validate fixture profile",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "id": "72d1ca50-bc61-4a0d-9c1c-5993eee09002",
+      "parameters": {
+        "jsCode": "const input=$input.first().json;\nconst allowed={'BlazeDemo':'blazedemo-smoke','Sauce Demo':'sauce-smoke','All':'all-smoke'};\nif(typeof input.Application!=='string'||!Object.hasOwn(allowed,input.Application)) throw new Error('Select an approved local fixture profile.');\nreturn [{json:{profile:allowed[input.Application]}}];"
+      }
+    },
+    {
+      "name": "Run Playwright",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "id": "72d1ca50-bc61-4a0d-9c1c-5993eee09003",
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8668/run",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 180000
+        }
+      }
+    },
+    {
+      "name": "Read Playwright result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ],
+      "id": "72d1ca50-bc61-4a0d-9c1c-5993eee09004",
+      "parameters": {
+        "jsCode": "const result=$input.first().json;\nconst c=result.counts||{};\nconst lines=[`Target: ${result.target}`,`Application: ${result.application}`,`Run ID: ${result.runId}`,`Exit code: ${result.exitCode ?? 'unavailable'}`,`Passed: ${c.expected ?? '?'} / ${result.expectedTests ?? '?'}`,`Failed: ${c.unexpected ?? '?'}`,`Flaky: ${c.flaky ?? '?'}`,`Skipped: ${c.skipped ?? '?'}`,`HTML: ${result.reports?.html ?? 'not generated'}`,`JSON: ${result.reports?.json ?? 'not generated'}`,`JUnit: ${result.reports?.junit ?? 'not generated'}`];\nreturn [{json:{...result,message:lines.join('\\n')}}];"
+      }
+    },
+    {
+      "name": "Show Playwright result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "72d1ca50-bc61-4a0d-9c1c-5993eee09005",
+      "webhookId": "ab1123e7-a499-4047-aead-5b9627100005",
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "={{ 'Playwright: ' + $json.status }}",
+        "completionMessage": "={{ $json.message }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Choose Playwright smoke": {
+      "main": [
+        [
+          {
+            "node": "Validate fixture profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate fixture profile": {
+      "main": [
+        [
+          {
+            "node": "Run Playwright",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Playwright": {
+      "main": [
+        [
+          {
+            "node": "Read Playwright result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Playwright result": {
+      "main": [
+        [
+          {
+            "node": "Show Playwright result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
